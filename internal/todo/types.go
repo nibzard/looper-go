@@ -285,33 +285,14 @@ func validateTaskMinimal(task *Task, path string) *ValidationError {
 // If not in cache, compiles and stores it for future use.
 // Uses sync.Map and sync.Once for thread-safe initialization without race conditions.
 func getCachedSchema(schemaPath string) (*jsonschema.Schema, error) {
-	// Try to load from cache
-	if val, ok := schemaCache.Load(schemaPath); ok {
-		entry := val.(*schemaCacheEntry)
-		entry.once.Do(func() {
-			compiler := jsonschema.NewCompiler()
-			compiler.AssertFormat = true
-			entry.schema, entry.err = compiler.Compile(schemaPath)
-		})
-		return entry.schema, entry.err
-	}
-
-	// Create new entry
-	entry := &schemaCacheEntry{}
-
-	// Use LoadOrStore to atomically check if entry exists and store if not
-	// This ensures only one goroutine creates the entry for a given path
-	actual, _ := schemaCache.LoadOrStore(schemaPath, entry)
-	entry = actual.(*schemaCacheEntry)
-
-	// Compile the schema (sync.Once ensures it only happens once)
-	entry.once.Do(func() {
+	entry, _ := schemaCache.LoadOrStore(schemaPath, &schemaCacheEntry{})
+	cacheEntry := entry.(*schemaCacheEntry)
+	cacheEntry.once.Do(func() {
 		compiler := jsonschema.NewCompiler()
 		compiler.AssertFormat = true
-		entry.schema, entry.err = compiler.Compile(schemaPath)
+		cacheEntry.schema, cacheEntry.err = compiler.Compile(schemaPath)
 	})
-
-	return entry.schema, entry.err
+	return cacheEntry.schema, cacheEntry.err
 }
 
 // validateWithSchema attempts JSON Schema validation.
