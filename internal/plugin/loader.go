@@ -2,11 +2,14 @@
 package plugin
 
 import (
+	"errors"
 	"fmt"
 	"os"
 	"path/filepath"
 	"sync"
 
+	"github.com/charmbracelet/log"
+	"github.com/nibzard/looper-go/internal/coreplugins"
 	"github.com/nibzard/looper-go/internal/looperdir"
 )
 
@@ -24,6 +27,9 @@ type Loader struct {
 
 	// LoadedPlugins holds all loaded plugins indexed by name.
 	LoadedPlugins map[string]*Plugin
+
+	// Logger is used for discovery warnings. If nil, a default logger is used.
+	Logger *log.Logger
 
 	// mu protects concurrent access to LoadedPlugins.
 	mu sync.RWMutex
@@ -125,8 +131,12 @@ func (l *Loader) loadPluginsFromDir(dir string, scope PluginScope) ([]*Plugin, e
 		// Load the plugin
 		plugin, err := l.loadPlugin(pluginPath, scope)
 		if err != nil {
+			if errors.Is(err, ErrManifestNotFound) && coreplugins.IsCorePlugin(pluginName) {
+				// Core plugin placeholders do not ship manifests; skip without warning.
+				continue
+			}
 			// Log warning but continue loading other plugins
-			fmt.Fprintf(os.Stderr, "warning: failed to load plugin %s from %s: %v\n", pluginName, pluginPath, err)
+			l.logDiscoveryFailure(pluginName, pluginPath, scope, err)
 			continue
 		}
 
@@ -134,6 +144,25 @@ func (l *Loader) loadPluginsFromDir(dir string, scope PluginScope) ([]*Plugin, e
 	}
 
 	return plugins, nil
+}
+
+func (l *Loader) logDiscoveryFailure(name, path string, scope PluginScope, err error) {
+	logger := l.Logger
+	if logger == nil {
+		logger = log.NewWithOptions(os.Stderr, log.Options{
+			Level:           log.WarnLevel,
+			Formatter:       log.TextFormatter,
+			ReportTimestamp: false,
+			ReportCaller:    false,
+			Prefix:          "looper",
+		})
+	}
+	logger.Warn("plugin discovery failed",
+		"plugin", name,
+		"path", path,
+		"scope", scope.String(),
+		"error", err,
+	)
 }
 
 // loadPlugin loads a single plugin from a directory.
@@ -154,14 +183,14 @@ func (l *Loader) loadPlugin(pluginDir string, scope PluginScope) (*Plugin, error
 	// For now, skip this validation to allow development
 
 	plugin := &Plugin{
-		Name:      manifest.Name,
-		Version:   manifest.Version,
-		Category:  PluginCategory(manifest.Category),
-		Manifest:  manifest,
-		Path:      pluginDir,
-		Scope:     scope,
+		Name:       manifest.Name,
+		Version:    manifest.Version,
+		Category:   PluginCategory(manifest.Category),
+		Manifest:   manifest,
+		Path:       pluginDir,
+		Scope:      scope,
 		BinaryPath: binaryPath,
-		Config:    make(map[string]any),
+		Config:     make(map[string]any),
 	}
 
 	return plugin, nil
