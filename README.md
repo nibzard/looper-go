@@ -1387,6 +1387,11 @@ can_access_env = false
 
 > **Important Security Notice**: Looper's capability system provides transparency but does not enforce OS-level restrictions. Plugins run with the same permissions as the looper process itself. For detailed information about the security model, threat model, and sandboxing limitations, see [SECURITY.md](SECURITY.md#plugin-security-model).
 
+**Security model summary:**
+- Capabilities are enforced only when plugins use looper-provided helper APIs.
+- There is no OS-level sandbox; plugins run with the same user permissions as looper.
+- Use a container, VM, or dedicated user account for untrusted plugins.
+
 #### Validation Warnings
 
 When validating plugins, looper warns about dangerous capabilities:

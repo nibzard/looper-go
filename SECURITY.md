@@ -35,6 +35,16 @@ Looper uses a plugin system that extends functionality through external binaries
 
 Plugins are external binaries that communicate with looper via JSON-RPC over stdin/stdout. Each plugin declares its capabilities in a manifest file, which looper uses to enforce security boundaries at runtime.
 
+For a full walkthrough of capability configuration examples, see the README plugin capability docs: `README.md#plugin-capabilities`.
+
+### Capability Model Summary
+
+The capability system is a coarse-grained, in-process allowlist. It is designed for transparency, review, and gating of looper-provided helpers, not for OS-level sandboxing.
+
+- Capabilities are declared in `looper-plugin.toml` and validated at load time.
+- Looper checks capabilities before sensitive operations that flow through its APIs.
+- Plugins can bypass these checks if they directly call OS APIs instead of looper helpers.
+
 ### Capability System
 
 Plugins declare their required permissions via a `[capabilities]` section in their `looper-plugin.toml` manifest:
@@ -57,6 +67,12 @@ can_access_env = true       # Can read environment variables
 | `can_access_env` | Plugin can read environment variables | **Medium** |
 
 ### Threat Model
+
+#### Trust Boundaries
+
+- **Process boundary only**: Plugins are separate processes but run under the same OS user as looper.
+- **Capability checks are in-process**: Looper can only enforce capabilities when plugins use looper-provided helpers.
+- **No filesystem or network sandbox**: `work_dir` configuration is a convenience for execution, not a security boundary.
 
 #### Assumptions
 
