@@ -1877,18 +1877,19 @@
         "cmd/plugin_install_test.go",
         "to-do.json"
       ],
-      "updated_at": "2026-02-13T07:56:04Z"
+      "updated_at": "2026-02-13T07:56:13Z"
     },
     {
       "id": "T098",
       "title": "Fix skipped non-directory plugin discovery diagnostics",
       "description": "Discovery diagnostics for non-directory entries in plugin loading are currently unreliable because path reporting uses inconsistent variables after refactors.",
       "priority": 3,
-      "status": "todo",
+      "status": "done",
       "details": "Ensure non-directory/invalid entries are logged against their concrete path and include consistent context for users running with verbose discovery logging.",
       "files": [
         "internal/plugin/loader.go"
-      ]
+      ],
+      "updated_at": "2026-02-13T07:56:44Z"
     },
     {
       "id": "PROJECT-DONE",
