@@ -1659,14 +1659,17 @@
       "title": "Add integration test for looper-live-test skill",
       "description": "skills/looper-live-test/SKILL.md defines a live test skill but there is no automated verification that it works. Add an integration test or CI check.",
       "priority": 4,
-      "status": "todo",
+      "status": "done",
       "tags": [
         "testing",
         "skills"
       ],
       "files": [
-        "skills/looper-live-test/SKILL.md"
-      ]
+        "scripts/smoke.sh",
+        "skills/looper-live-test/scripts/run-live-test.sh"
+      ],
+      "updated_at": "2026-02-13T00:19:12Z",
+      "details": "Added an integration check for looper-live-test by running its script from smoke.sh and adding validation assertions in the script."
     },
     {
       "id": "T085",

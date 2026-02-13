@@ -130,3 +130,14 @@ test -f "$PROJECT_DIR/to-do.schema.json"
 jq -e '.tasks[] | select(.id == "T2" and .status == "done")' "$PROJECT_DIR/to-do.json" >/dev/null
 
 echo "Smoke test passed."
+
+# Verify the looper-live-test skill can execute end-to-end.
+(
+    cd "$ROOT_DIR"
+    PATH="$STUB_BIN:$PATH" \
+        LOOPER_BIN="$ROOT_DIR/bin/looper" \
+        LOOPER_GIT_INIT=0 \
+        "$ROOT_DIR/.codex/skills/looper-live-test/scripts/run-live-test.sh"
+)
+
+echo "looper-live-test skill smoke check passed."

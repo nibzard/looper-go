@@ -48,6 +48,34 @@ log_contains() {
     fi
 }
 
+require_log_entry() {
+    local pattern="$1"
+    local file="$2"
+    local label="$3"
+    local match
+
+    match=$(log_contains "$pattern" "$file")
+    if [ -z "$match" ]; then
+        echo "Error: expected ${label} in ${file}" >&2
+        exit 1
+    fi
+    printf "%s" "$match"
+}
+
+verify_done_task() {
+    local file="$1"
+
+    if command -v jq >/dev/null 2>&1; then
+        if ! jq -e '.tasks[] | select(.status == "done")' "$file" >/dev/null 2>&1; then
+            echo "Error: no completed tasks found in ${file}" >&2
+            exit 1
+        fi
+    elif ! rg -q '"status"[[:space:]]*:[[:space:]]*"done"' "$file"; then
+        echo "Error: no completed tasks found in ${file}" >&2
+        exit 1
+    fi
+}
+
 LOOPER_BIN=$(resolve_looper_bin)
 
 mkdir -p "$PROJECT_DIR"
@@ -96,8 +124,11 @@ EOF
 
 echo "Temp project: $PROJECT_DIR"
 echo "Run log: $RUN_LOG"
-echo "Selected task: $(log_contains "^Task:" "$RUN_LOG")"
-echo "Summary: $(log_contains "^Summary:" "$RUN_LOG")"
+selected_task_line=$(require_log_entry "^Task:" "$RUN_LOG" "a task selection line")
+summary_line=$(require_log_entry "^Summary:" "$RUN_LOG" "a summary line")
+verify_done_task "$PROJECT_DIR/to-do.json"
+echo "Selected task: $selected_task_line"
+echo "Summary: $summary_line"
 
 if command -v jq >/dev/null 2>&1; then
     echo "Task statuses:"
