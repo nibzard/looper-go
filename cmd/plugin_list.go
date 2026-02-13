@@ -59,6 +59,16 @@ func (c *PluginListCommand) Run(ctx context.Context, args []string) error {
 		discoveryFailures = loader.DiscoveryFailures()
 	}
 
+	if !c.showAll {
+		filtered := make([]*plugin.Plugin, 0, len(plugins))
+		for _, p := range plugins {
+			if p.Scope != plugin.ScopeBuiltin {
+				filtered = append(filtered, p)
+			}
+		}
+		plugins = filtered
+	}
+
 	// Filter by category if specified
 	if c.category != "" {
 		category := plugin.PluginCategory(c.category)
@@ -78,7 +88,11 @@ func (c *PluginListCommand) Run(ctx context.Context, args []string) error {
 
 	// Print plugins
 	if len(plugins) == 0 {
-		fmt.Println("No plugins installed")
+		if c.showAll {
+			fmt.Println("No plugins installed")
+		} else {
+			fmt.Println("No plugins installed (use --all to include built-in plugins)")
+		}
 		c.printDiscoveryHealth(discoveryFailures)
 		return nil
 	}
@@ -159,7 +173,7 @@ func (c *PluginListCommand) printDiscoveryHealth(failures []plugin.PluginDiscove
 func (c *PluginListCommand) printUsage() error {
 	fmt.Fprintf(os.Stderr, `Usage: looper plugin list [options]
 
-List all installed plugins.
+List installed non-built-in plugins.
 
 Options:
   --all                 Show all plugins including built-ins
@@ -169,6 +183,7 @@ Options:
 
 Examples:
   looper plugin list
+  looper plugin list --all
   looper plugin list --verbose
   looper plugin list --category agent
 `)

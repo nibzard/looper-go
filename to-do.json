@@ -1857,11 +1857,12 @@
       "title": "Honor plugin list --all flag behavior",
       "description": "cmd/plugin_list.go parses --all into c.showAll but never uses it, leaving users with no way to toggle filtering behavior advertised by the flag.",
       "priority": 2,
-      "status": "todo",
-      "details": "Use c.showAll when selecting which plugin registry entries to print and document the visible behavior in help/CLI output if needed.",
+      "status": "done",
+      "details": "Implemented --all filtering for plugin list output (hide built-ins by default, include with --all).",
       "files": [
         "cmd/plugin_list.go"
-      ]
+      ],
+      "updated_at": "2026-02-13T07:55:08Z"
     },
     {
       "id": "T097",
