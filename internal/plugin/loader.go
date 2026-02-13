@@ -28,11 +28,22 @@ type Loader struct {
 	// LoadedPlugins holds all loaded plugins indexed by name.
 	LoadedPlugins map[string]*Plugin
 
+	// discoveryFailures stores non-fatal plugin discovery failures.
+	discoveryFailures []PluginDiscoveryFailure
+
 	// Logger is used for discovery warnings. If nil, a default logger is used.
 	Logger *log.Logger
 
 	// mu protects concurrent access to LoadedPlugins.
 	mu sync.RWMutex
+}
+
+// PluginDiscoveryFailure represents a plugin that failed to load during discovery.
+type PluginDiscoveryFailure struct {
+	Name  string
+	Path  string
+	Scope PluginScope
+	Error string
 }
 
 // NewLoader creates a new plugin loader.
@@ -56,6 +67,8 @@ func NewLoader(projectRoot string) *Loader {
 func (l *Loader) DiscoverPlugins() ([]*Plugin, error) {
 	l.mu.Lock()
 	defer l.mu.Unlock()
+
+	l.discoveryFailures = nil
 
 	// First, load user plugins
 	userPlugins, err := l.loadPluginsFromDir(l.UserPluginsDir, ScopeUser)
@@ -146,7 +159,24 @@ func (l *Loader) loadPluginsFromDir(dir string, scope PluginScope) ([]*Plugin, e
 	return plugins, nil
 }
 
+// DiscoveryFailures returns a copy of non-fatal plugin discovery failures.
+func (l *Loader) DiscoveryFailures() []PluginDiscoveryFailure {
+	l.mu.RLock()
+	defer l.mu.RUnlock()
+
+	failures := make([]PluginDiscoveryFailure, len(l.discoveryFailures))
+	copy(failures, l.discoveryFailures)
+	return failures
+}
+
 func (l *Loader) logDiscoveryFailure(name, path string, scope PluginScope, err error) {
+	l.discoveryFailures = append(l.discoveryFailures, PluginDiscoveryFailure{
+		Name:  name,
+		Path:  path,
+		Scope: scope,
+		Error: err.Error(),
+	})
+
 	logger := l.Logger
 	if logger == nil {
 		logger = log.NewWithOptions(os.Stderr, log.Options{

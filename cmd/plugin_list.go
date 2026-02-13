@@ -54,6 +54,10 @@ func (c *PluginListCommand) Run(ctx context.Context, args []string) error {
 
 	// Get all plugins
 	plugins := registry.List()
+	discoveryFailures := []plugin.PluginDiscoveryFailure{}
+	if loader := registry.GetLoader(); loader != nil {
+		discoveryFailures = loader.DiscoveryFailures()
+	}
 
 	// Filter by category if specified
 	if c.category != "" {
@@ -75,6 +79,7 @@ func (c *PluginListCommand) Run(ctx context.Context, args []string) error {
 	// Print plugins
 	if len(plugins) == 0 {
 		fmt.Println("No plugins installed")
+		c.printDiscoveryHealth(discoveryFailures)
 		return nil
 	}
 
@@ -82,6 +87,11 @@ func (c *PluginListCommand) Run(ctx context.Context, args []string) error {
 
 	for _, p := range plugins {
 		c.printPlugin(p)
+	}
+
+	// Print discovery health summary when verbose output is requested.
+	if c.verbose {
+		c.printDiscoveryHealth(discoveryFailures)
 	}
 
 	return nil
@@ -126,6 +136,22 @@ func (c *PluginListCommand) printPlugin(p *plugin.Plugin) {
 		fmt.Printf("    Binary: %s\n", p.BinaryPath)
 	} else {
 		fmt.Printf("\n")
+	}
+}
+
+// printDiscoveryHealth prints plugin discovery failures when verbose output is requested.
+func (c *PluginListCommand) printDiscoveryHealth(failures []plugin.PluginDiscoveryFailure) {
+	if len(failures) == 0 {
+		return
+	}
+
+	fmt.Println("\nDiscovery health report:")
+
+	for _, failure := range failures {
+		fmt.Printf("  - %s (%s)\n", failure.Name, failure.Scope)
+		fmt.Printf("      scope: %s\n", failure.Scope)
+		fmt.Printf("      path: %s\n", failure.Path)
+		fmt.Printf("      reason: %s\n", failure.Error)
 	}
 }
 
