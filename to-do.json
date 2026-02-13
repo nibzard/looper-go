@@ -1683,9 +1683,10 @@
       ],
       "files": [
         "README.md",
-        "SECURITY.md"
+        "SECURITY.md",
+        "to-do.json"
       ],
-      "updated_at": "2026-02-13T00:23:36Z",
+      "updated_at": "2026-02-13T00:23:41Z",
       "details": "SECURITY.md already contains a dedicated plugin security model section with threat model and sandboxing limitations; task marked complete."
     },
     {
@@ -1693,7 +1694,7 @@
       "title": "Fix potential data race in schema cache",
       "description": "internal/todo/types.go getCachedSchema uses double-checked locking but the pattern has subtle issues. Consider using sync.Once or a more robust caching pattern.",
       "priority": 2,
-      "status": "blocked",
+      "status": "done",
       "tags": [
         "concurrency",
         "bug"
@@ -1701,7 +1702,7 @@
       "files": [
         "internal/todo/types.go"
       ],
-      "updated_at": "2026-01-25T12:59:32.213083302Z"
+      "updated_at": "2026-02-13T00:24:02Z"
     },
     {
       "id": "T087",

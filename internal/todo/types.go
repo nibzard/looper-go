@@ -16,8 +16,11 @@ import (
 )
 
 // Schema cache for improved performance.
-// Uses sync.Map for thread-safe access without race conditions.
-var schemaCache sync.Map
+// Protected by schemaCacheMu for concurrent readers/writers.
+var (
+	schemaCache   = map[string]*schemaCacheEntry{}
+	schemaCacheMu sync.RWMutex
+)
 
 // schemaCacheEntry holds a cached schema with sync.Once for lazy initialization.
 type schemaCacheEntry struct {
@@ -283,10 +286,24 @@ func validateTaskMinimal(task *Task, path string) *ValidationError {
 
 // getCachedSchema returns a cached compiled schema for the given path.
 // If not in cache, compiles and stores it for future use.
-// Uses sync.Map and sync.Once for thread-safe initialization without race conditions.
+// Uses a mutex-protected map and sync.Once for one-time initialization per path.
 func getCachedSchema(schemaPath string) (*jsonschema.Schema, error) {
-	entry, _ := schemaCache.LoadOrStore(schemaPath, &schemaCacheEntry{})
-	cacheEntry := entry.(*schemaCacheEntry)
+	schemaCacheMu.RLock()
+	cacheEntry, ok := schemaCache[schemaPath]
+	schemaCacheMu.RUnlock()
+	if !ok {
+		newEntry := &schemaCacheEntry{}
+		schemaCacheMu.Lock()
+		existing, doubleChecked := schemaCache[schemaPath]
+		if doubleChecked {
+			cacheEntry = existing
+		} else {
+			cacheEntry = newEntry
+			schemaCache[schemaPath] = newEntry
+		}
+		schemaCacheMu.Unlock()
+	}
+
 	cacheEntry.once.Do(func() {
 		compiler := jsonschema.NewCompiler()
 		compiler.AssertFormat = true
