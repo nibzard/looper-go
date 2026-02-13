@@ -135,6 +135,12 @@ func (l *Loader) loadPluginsFromDir(dir string, scope PluginScope) ([]*Plugin, e
 	for _, entry := range entries {
 		// Skip non-directories
 		if !entry.IsDir() {
+			l.logDiscoveryFailure(
+				entry.Name(),
+				pluginPath,
+				scope,
+				fmt.Errorf("entry is not a directory"),
+			)
 			continue
 		}
 

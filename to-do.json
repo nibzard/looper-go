@@ -1581,7 +1581,7 @@
       "title": "Implement proper error logging in plugin loader",
       "description": "internal/plugin/loader.go line 129 has a TODO comment for proper logging. Replace the silent continue with actual error logging when plugin discovery fails.",
       "priority": 3,
-      "status": "blocked",
+      "status": "done",
       "tags": [
         "logging",
         "plugins"
@@ -1589,7 +1589,8 @@
       "files": [
         "internal/plugin/loader.go"
       ],
-      "updated_at": "2026-01-25T13:08:19.738011554Z"
+      "updated_at": "2026-02-13T00:24:33Z",
+      "details": "Added warning logging for non-directory entries during plugin discovery instead of silently skipping entries."
     },
     {
       "id": "T080",
@@ -1700,9 +1701,10 @@
         "bug"
       ],
       "files": [
-        "internal/todo/types.go"
+        "internal/todo/types.go",
+        "to-do.json"
       ],
-      "updated_at": "2026-02-13T00:24:02Z"
+      "updated_at": "2026-02-13T00:24:08Z"
     },
     {
       "id": "T087",
