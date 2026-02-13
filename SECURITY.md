@@ -13,7 +13,7 @@ If you discover a security vulnerability, please report it responsibly.
 ### How to Report
 
 1. **Do not** create a public issue
-2. Send an email to: security@[relevant domain]
+2. Open a private advisory at: https://github.com/nibzard/looper-go/security/advisories/new
 3. Include:
    - Description of the vulnerability
    - Steps to reproduce

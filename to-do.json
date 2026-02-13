@@ -1739,9 +1739,10 @@
         "concurrency"
       ],
       "files": [
-        "internal/plugin/executor.go"
+        "internal/plugin/executor.go",
+        "to-do.json"
       ],
-      "updated_at": "2026-02-13T00:26:40Z"
+      "updated_at": "2026-02-13T00:26:48Z"
     },
     {
       "id": "T089",
@@ -1793,6 +1794,36 @@
         "review",
         "recovery"
       ]
+    },
+    {
+      "id": "T092",
+      "title": "Align architecture docs with current config format and parallel support",
+      "priority": 2,
+      "status": "todo",
+      "details": "ARCHITECTURE.md still references .config.json and .looper/config.json in the configuration flow and states \"parallel agents not supported\" under performance considerations, which no longer matches TOML-based config loading and implemented parallel execution; update these sections to match current behavior.",
+      "tags": [
+        "documentation",
+        "architecture"
+      ],
+      "files": [
+        "ARCHITECTURE.md"
+      ],
+      "updated_at": "2026-02-13T00:27:09Z"
+    },
+    {
+      "id": "T093",
+      "title": "Replace placeholder security contact in vulnerability disclosure",
+      "priority": 1,
+      "status": "done",
+      "details": "SECURITY.md still uses security@[relevant domain] for vulnerability reporting; define a concrete, project-specific contact path or explicit escalation workflow.",
+      "tags": [
+        "security",
+        "documentation"
+      ],
+      "files": [
+        "SECURITY.md"
+      ],
+      "updated_at": "2026-02-13T00:27:25Z"
     }
   ]
 }
