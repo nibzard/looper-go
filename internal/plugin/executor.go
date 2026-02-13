@@ -35,6 +35,17 @@ func NewExecutor(plugin *Plugin) *Executor {
 	}
 }
 
+func (e *Executor) newCommand(ctx context.Context) *exec.Cmd {
+	if ctx == nil {
+		ctx = context.Background()
+	}
+
+	cmd := exec.CommandContext(ctx, e.plugin.BinaryPath)
+	cmd.Dir = e.GetWorkDir()
+	cmd.Env = e.getEnvVars()
+	return cmd
+}
+
 // Execute executes a JSON-RPC method on the plugin.
 func (e *Executor) Execute(ctx context.Context, method string, params interface{}, result interface{}) error {
 	// Create request
@@ -52,12 +63,8 @@ func (e *Executor) Execute(ctx context.Context, method string, params interface{
 		return fmt.Errorf("marshaling request: %w", err)
 	}
 
-	// Create command without context initially - we'll handle graceful shutdown manually
-	cmd := exec.Command(e.plugin.BinaryPath)
-	cmd.Dir = e.GetWorkDir()
-
-	// Set up environment
-	cmd.Env = e.getEnvVars()
+	// Create command with context for timeout propagation.
+	cmd := e.newCommand(ctx)
 
 	// Set up stdin/stdout/stderr
 	stdin, err := cmd.StdinPipe()
@@ -346,10 +353,8 @@ func (e *Executor) StreamExecute(ctx context.Context, prompt string, logWriter i
 		return nil, fmt.Errorf("marshaling request: %w", err)
 	}
 
-	// Create command without context initially - we'll handle graceful shutdown manually
-	cmd := exec.Command(e.plugin.BinaryPath)
-	cmd.Dir = e.GetWorkDir()
-	cmd.Env = e.getEnvVars()
+	// Create command with context for timeout propagation.
+	cmd := e.newCommand(ctx)
 
 	// Set up pipes
 	stdin, err := cmd.StdinPipe()
@@ -397,29 +402,29 @@ func (e *Executor) StreamExecute(ctx context.Context, prompt string, logWriter i
 		close(stderrDone)
 	}()
 
-	// Read streaming response with context awareness
-	decoder := json.NewDecoder(stdout)
+	// Read streaming response with context awareness.
+	respData, err := e.readWithContext(ctx, stdout)
+	if err != nil {
+		e.killProcess(cmd)
+		<-done
+		<-stderrDone
+		return nil, err
+	}
+
+	// Parse streaming JSON responses.
+	decoder := json.NewDecoder(bytes.NewReader(respData))
 	var finalResult *AgentResult
 
 	for {
-		select {
-		case <-ctx.Done():
-			// Context cancelled - kill process and return
-			e.killProcess(cmd)
-			<-done       // Wait for command to finish
-			<-stderrDone // Wait for stderr to finish
-			return nil, fmt.Errorf("plugin execution cancelled: %w", ctx.Err())
-		default:
-		}
-
-		// Check if there's more data to decode
-		if !decoder.More() {
-			break
-		}
-
 		var resp Response
 		if err := decoder.Decode(&resp); err != nil {
-			break
+			if err == io.EOF {
+				break
+			}
+			e.killProcess(cmd)
+			<-done
+			<-stderrDone
+			return nil, fmt.Errorf("decoding streaming response: %w", err)
 		}
 
 		// Handle different response types
