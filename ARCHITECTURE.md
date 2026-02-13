@@ -1,6 +1,6 @@
 # Looper-Go Architecture
 
-**Looper-Go** is a deterministic, autonomous loop runner for AI agents (Codex, Claude). It processes exactly one task per iteration from a JSON backlog, with fresh context each run, and maintains a JSONL audit log for traceability.
+**Looper-Go** is a deterministic, autonomous loop runner for AI agents (Codex, Claude). It processes one or more tasks per iteration from a JSON backlog based on execution configuration (`traditional` vs `parallel`), with fresh context each run, and maintains a JSONL audit log for traceability.
 
 ## Table of Contents
 
@@ -50,7 +50,7 @@ graph TB
 ```
 
 **Core Principles:**
-- **Deterministic**: One task per iteration, no ambiguity
+- **Deterministic**: Priority-based task ordering, with optional bounded concurrency under parallel execution
 - **Autonomous**: Runs until completion or max iterations
 - **Traceable**: Full JSONL audit log of all operations
 - **Fresh Context**: Each agent run starts with current project state
@@ -845,12 +845,12 @@ sequenceDiagram
     D-->>L: Base config
 
     alt User config exists
-        L->>U: Load ~/.config/looper/config.json
+        L->>U: Load ~/.looper/looper.toml (or OS config path)
         U-->>L: Merge
     end
 
     alt Project config exists
-        L->>P: Load .looper/config.json
+        L->>P: Load .looper/looper.toml, looper.toml, or .looper.toml
         P-->>L: Merge
     end
 
@@ -926,7 +926,7 @@ sequenceDiagram
 
 - **Log Size**: JSONL logs grow with each run; use `looper clean` periodically
 - **Context Window**: Large todo files may hit agent limits; consider splitting
-- **Agent Latency**: Each iteration waits for agent completion; parallel agents not supported
+- **Agent Latency**: Sequential mode waits per task, while parallel execution can run multiple tasks concurrently with configurable limits
 - **File I/O**: Task file written after each iteration; SSD recommended
 
 ---

@@ -1799,8 +1799,8 @@
       "id": "T092",
       "title": "Align architecture docs with current config format and parallel support",
       "priority": 2,
-      "status": "todo",
-      "details": "ARCHITECTURE.md still references .config.json and .looper/config.json in the configuration flow and states \"parallel agents not supported\" under performance considerations, which no longer matches TOML-based config loading and implemented parallel execution; update these sections to match current behavior.",
+      "status": "done",
+      "details": "Updated ARCHITECTURE.md to describe TOML config files and current parallel execution behavior/flags (`[parallel]` and parallel workflow) instead of old `.config.json` references and the no-parallel assumption.",
       "tags": [
         "documentation",
         "architecture"
@@ -1808,7 +1808,7 @@
       "files": [
         "ARCHITECTURE.md"
       ],
-      "updated_at": "2026-02-13T00:27:09Z"
+      "updated_at": "2026-02-13T00:27:59Z"
     },
     {
       "id": "T093",
@@ -1821,9 +1821,10 @@
         "documentation"
       ],
       "files": [
-        "SECURITY.md"
+        "SECURITY.md",
+        "to-do.json"
       ],
-      "updated_at": "2026-02-13T00:27:25Z"
+      "updated_at": "2026-02-13T00:27:29Z"
     }
   ]
 }
