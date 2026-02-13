@@ -141,6 +141,11 @@ func (a *genericAgent) runWithParser(ctx context.Context, prompt string, logWrit
 		streamStderr(ctx, stderr, logWriter, errs)
 	}()
 
+	go func() {
+		wg.Wait()
+		close(errs)
+	}()
+
 	// Wait for command to finish
 	wg.Wait()
 	runErr := cmd.Wait()

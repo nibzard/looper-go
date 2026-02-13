@@ -1835,20 +1835,22 @@
       "status": "done",
       "details": "Define pluginPath before non-directory discovery checks and use the concrete entry path in plugin discovery failures.",
       "files": [
-        "internal/plugin/loader.go"
+        "internal/plugin/loader.go",
+        "to-do.json"
       ],
-      "updated_at": "2026-02-13T07:54:04Z"
+      "updated_at": "2026-02-13T07:54:07Z"
     },
     {
       "id": "T095",
       "title": "Prevent generic agent parser from hanging on error channel",
       "description": "internal/agents/generic.go never closes the errs channel in runWithParser, so ranging over it can block forever.",
       "priority": 1,
-      "status": "todo",
-      "details": "Close errs with defer once all goroutines complete (or close a dedicated error channel in a completion goroutine) before range loops over it.",
+      "status": "done",
+      "details": "Close the parser error channel before ranging over it to prevent blocking.",
       "files": [
         "internal/agents/generic.go"
-      ]
+      ],
+      "updated_at": "2026-02-13T07:54:29Z"
     },
     {
       "id": "T096",
