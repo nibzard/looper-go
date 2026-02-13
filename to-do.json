@@ -1587,9 +1587,10 @@
         "plugins"
       ],
       "files": [
-        "internal/plugin/loader.go"
+        "internal/plugin/loader.go",
+        "to-do.json"
       ],
-      "updated_at": "2026-02-13T00:24:33Z",
+      "updated_at": "2026-02-13T00:24:36Z",
       "details": "Added warning logging for non-directory entries during plugin discovery instead of silently skipping entries."
     },
     {
@@ -1597,15 +1598,17 @@
       "title": "Add error logging in plugin agent registration",
       "description": "internal/agents/plugin_agent.go line 193 has a TODO comment for proper logging. Add error logging when agent plugin registration fails during LoadAndRegisterAgentPlugins.",
       "priority": 3,
-      "status": "blocked",
+      "status": "done",
       "tags": [
         "logging",
         "plugins"
       ],
       "files": [
-        "internal/agents/plugin_agent.go"
+        "internal/agents/plugin_agent.go",
+        "to-do.json"
       ],
-      "updated_at": "2026-01-26T11:48:15.733703889Z"
+      "updated_at": "2026-02-13T00:25:12Z",
+      "details": "Added structured error logging when plugin agent registration fails in LoadAndRegisterAgentPlugins, replacing direct stderr output."
     },
     {
       "id": "T081",
@@ -1629,7 +1632,7 @@
       "title": "Add timeout configuration to plugin settings",
       "description": "Plugin timeout handling exists but is not configurable via looper.toml. The PluginSettings struct has a Timeout field but it is not documented or exposed in the config example.",
       "priority": 3,
-      "status": "blocked",
+      "status": "done",
       "tags": [
         "config",
         "plugins"
@@ -1638,7 +1641,8 @@
         "internal/config/types.go",
         "internal/config/example.go"
       ],
-      "updated_at": "2026-01-26T11:52:23.081477391Z"
+      "updated_at": "2026-02-13T00:25:34Z",
+      "details": "Plugin timeout is already implemented as PluginSettings.timeout, passed through plugin config, and documented in the config example; no code changes required for this task."
     },
     {
       "id": "T083",
