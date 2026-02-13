@@ -15,9 +15,9 @@ import (
 
 // PluginInstallCommand handles plugin installation.
 type PluginInstallCommand struct {
-	config    *config.Config
-	scopeStr  string
-	force     bool
+	config         *config.Config
+	scopeStr       string
+	force          bool
 	skipValidation bool
 }
 
@@ -194,13 +194,13 @@ func (c *PluginInstallCommand) install(ctx context.Context, source string, scope
 	// Load the plugin from target directory
 	// Create a new plugin instance with the correct scope
 	loadedPlugin := &plugin.Plugin{
-		Name:      manifest.Name,
-		Version:   manifest.Version,
-		Category:  plugin.PluginCategory(manifest.Category),
-		Manifest:  manifest,
-		Path:      targetDir,
-		Scope:     scope,
-		Config:    make(map[string]any),
+		Name:     manifest.Name,
+		Version:  manifest.Version,
+		Category: plugin.PluginCategory(manifest.Category),
+		Manifest: manifest,
+		Path:     targetDir,
+		Scope:    scope,
+		Config:   make(map[string]any),
 	}
 
 	// Get binary path
@@ -246,6 +246,11 @@ func (c *PluginInstallCommand) copyPluginDir(src, dst string) error {
 	src = filepath.Clean(src)
 	dst = filepath.Clean(dst)
 
+	absDst, err := filepath.Abs(dst)
+	if err != nil {
+		return pluginCommandErrorf("install", "resolving absolute destination path: %w", err)
+	}
+
 	// Remove target if it exists (for --force)
 	if _, err := os.Stat(dst); err == nil {
 		if err := os.RemoveAll(dst); err != nil {
@@ -270,7 +275,7 @@ func (c *PluginInstallCommand) copyPluginDir(src, dst string) error {
 		}
 
 		// Reject relative paths that try to escape (contain "..")
-		if strings.Contains(relPath, "..") {
+		if hasPathTraversalSegment(relPath) {
 			return pluginCommandErrorf("install", "invalid path: %s (contains path traversal attempt)", relPath)
 		}
 
@@ -278,10 +283,6 @@ func (c *PluginInstallCommand) copyPluginDir(src, dst string) error {
 
 		// Validate that the target path is within the destination directory
 		// to prevent path traversal attacks
-		absDst, err := filepath.Abs(dst)
-		if err != nil {
-			return pluginCommandErrorf("install", "resolving absolute destination path: %w", err)
-		}
 		absTarget, err := filepath.Abs(targetPath)
 		if err != nil {
 			return pluginCommandErrorf("install", "resolving absolute target path: %w", err)
@@ -292,7 +293,7 @@ func (c *PluginInstallCommand) copyPluginDir(src, dst string) error {
 		if err != nil {
 			return pluginCommandErrorf("install", "validating target path: %w", err)
 		}
-		if strings.HasPrefix(relToDst, "..") {
+		if hasPathTraversalSegment(relToDst) {
 			return pluginCommandErrorf("install", "invalid target path: %s (outside destination directory)", targetPath)
 		}
 
@@ -308,4 +309,14 @@ func (c *PluginInstallCommand) copyPluginDir(src, dst string) error {
 
 		return os.WriteFile(targetPath, data, info.Mode())
 	})
+}
+
+func hasPathTraversalSegment(pathValue string) bool {
+	for _, segment := range strings.Split(filepath.ToSlash(pathValue), "/") {
+		if segment == ".." {
+			return true
+		}
+	}
+
+	return false
 }

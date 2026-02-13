@@ -1860,20 +1860,24 @@
       "status": "done",
       "details": "Implemented --all filtering for plugin list output (hide built-ins by default, include with --all).",
       "files": [
-        "cmd/plugin_list.go"
+        "cmd/plugin_list.go",
+        "to-do.json"
       ],
-      "updated_at": "2026-02-13T07:55:08Z"
+      "updated_at": "2026-02-13T07:55:13Z"
     },
     {
       "id": "T097",
       "title": "Rework plugin install local path validation for valid paths",
       "description": "Path handling in cmd/plugin_install.go can over-reject legitimate local plugin paths when checking Rel/.. semantics.",
       "priority": 2,
-      "status": "todo",
-      "details": "Tighten path validation to reject true traversal while allowing legitimate file path segments; add regression coverage for valid absolute and normalized paths.",
+      "status": "done",
+      "details": "Rework local plugin install path validation in copyPluginDir to reject only true traversal segments and allow dot-containing legitimate names; add regression tests for valid absolute and normalized local paths.",
       "files": [
-        "cmd/plugin_install.go"
-      ]
+        "cmd/plugin_install.go",
+        "cmd/plugin_install_test.go",
+        "to-do.json"
+      ],
+      "updated_at": "2026-02-13T07:56:04Z"
     },
     {
       "id": "T098",
