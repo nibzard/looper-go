@@ -13,11 +13,11 @@ import (
 
 // PluginCreateCommand handles creating a new plugin skeleton.
 type PluginCreateCommand struct {
-	config  *config.Config
+	config     *config.Config
 	pluginType string
-	outputDir string
-	author  string
-	license string
+	outputDir  string
+	author     string
+	license    string
 	description string
 }
 
@@ -68,7 +68,7 @@ func (c *PluginCreateCommand) Run(ctx context.Context, args []string) error {
 
 	// Validate plugin type
 	if c.pluginType != "agent" && c.pluginType != "workflow" {
-		return fmt.Errorf("invalid plugin type: %s (must be 'agent' or 'workflow')", c.pluginType)
+		return pluginCommandErrorf("create", "invalid plugin type: %s (must be 'agent' or 'workflow')", c.pluginType)
 	}
 
 	// Set default license
@@ -119,7 +119,7 @@ func (c *PluginCreateCommand) create(pluginName string) error {
 
 	// Check if directory already exists
 	if _, err := os.Stat(pluginDir); err == nil {
-		return fmt.Errorf("directory %s already exists", pluginDir)
+		return pluginCommandErrorf("create", "directory already exists: %s", pluginDir)
 	}
 
 	// Create manifest
@@ -139,22 +139,22 @@ func (c *PluginCreateCommand) create(pluginName string) error {
 
 	// Create plugin directory structure
 	if err := c.createDirectoryStructure(pluginDir, manifest); err != nil {
-		return fmt.Errorf("creating directory structure: %w", err)
+		return pluginCommandErrorf("create", "creating directory structure: %w", err)
 	}
 
 	// Write manifest
 	if err := plugin.WriteManifest(pluginDir, manifest); err != nil {
-		return fmt.Errorf("writing manifest: %w", err)
+		return pluginCommandErrorf("create", "writing manifest: %w", err)
 	}
 
 	// Create binary stub
 	if err := c.createBinaryStub(pluginDir, manifest); err != nil {
-		return fmt.Errorf("creating binary stub: %w", err)
+		return pluginCommandErrorf("create", "creating binary stub: %w", err)
 	}
 
 	// Create README
 	if err := c.createReadme(pluginDir, manifest); err != nil {
-		return fmt.Errorf("creating README: %w", err)
+		return pluginCommandErrorf("create", "creating README: %w", err)
 	}
 
 	fmt.Printf("Plugin %q created successfully at %s\n", pluginName, pluginDir)

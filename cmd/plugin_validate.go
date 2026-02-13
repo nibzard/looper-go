@@ -30,7 +30,7 @@ func NewPluginValidateCommand(cfg *config.Config) *PluginValidateCommand {
 func (c *PluginValidateCommand) Run(ctx context.Context, args []string) error {
 	// Parse flags
 	if len(args) == 0 {
-		return fmt.Errorf("missing plugin path\n\nUsage: looper plugin validate <path> [options]")
+		return pluginCommandErrorf("validate", "missing plugin path\n\nUsage: looper plugin validate <path> [options]")
 	}
 
 	pluginPath := args[0]
@@ -83,7 +83,7 @@ func (c *PluginValidateCommand) validate(pluginPath string) error {
 	if !filepath.IsAbs(pluginPath) {
 		abs, err := filepath.Abs(pluginPath)
 		if err != nil {
-			return fmt.Errorf("resolving absolute path: %w", err)
+			return pluginCommandErrorf("validate", "resolving absolute path: %w", err)
 		}
 		pluginPath = abs
 	}
@@ -123,7 +123,7 @@ func (c *PluginValidateCommand) validate(pluginPath string) error {
 
 	// Return error if invalid
 	if !result.Valid {
-		return fmt.Errorf("plugin validation failed")
+		return pluginCommandErrorf("validate", "plugin validation failed")
 	}
 
 	return nil

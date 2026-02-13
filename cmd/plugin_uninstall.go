@@ -27,7 +27,7 @@ func NewPluginUninstallCommand(cfg *config.Config) *PluginUninstallCommand {
 func (c *PluginUninstallCommand) Run(ctx context.Context, args []string) error {
 	// Parse options
 	if len(args) == 0 {
-		return c.printUsage()
+		return pluginCommandErrorf("uninstall", "missing plugin name\n\nUsage: looper plugin uninstall <name> [options]")
 	}
 
 	pluginName := args[0]
@@ -72,18 +72,18 @@ func (c *PluginUninstallCommand) uninstall(pluginName string) error {
 	// Initialize registry
 	registry, err := initializePluginRegistry(c.config)
 	if err != nil {
-		return err
+		return pluginCommandErrorf("uninstall", "initializing plugin registry: %w", err)
 	}
 
 	// Check if plugin exists
 	p, ok := registry.Get(pluginName)
 	if !ok {
-		return fmt.Errorf("plugin %q not found", pluginName)
+		return pluginCommandErrorf("uninstall", "plugin %q not found", pluginName)
 	}
 
 	// Check if it's a built-in plugin
 	if p.Scope == plugin.ScopeBuiltin {
-		return fmt.Errorf("cannot uninstall built-in plugin %q", pluginName)
+		return pluginCommandErrorf("uninstall", "cannot uninstall built-in plugin %q", pluginName)
 	}
 
 	// Confirm unless force is set
@@ -91,7 +91,7 @@ func (c *PluginUninstallCommand) uninstall(pluginName string) error {
 		fmt.Printf("Are you sure you want to uninstall plugin %q? [y/N] ", pluginName)
 		var response string
 		if _, err := fmt.Scanln(&response); err != nil {
-			return fmt.Errorf("reading confirmation: %w", err)
+			return pluginCommandErrorf("uninstall", "reading confirmation: %w", err)
 		}
 		if response != "y" && response != "Y" {
 			fmt.Println("Uninstall cancelled")
@@ -104,12 +104,12 @@ func (c *PluginUninstallCommand) uninstall(pluginName string) error {
 
 	// Unregister from registry
 	if err := registry.UninstallPlugin(pluginName); err != nil {
-		return fmt.Errorf("unregistering plugin: %w", err)
+		return pluginCommandErrorf("uninstall", "unregistering plugin: %w", err)
 	}
 
 	// Remove the plugin directory
 	if err := os.RemoveAll(pluginPath); err != nil {
-		return fmt.Errorf("removing plugin directory: %w", err)
+		return pluginCommandErrorf("uninstall", "removing plugin directory: %w", err)
 	}
 
 	fmt.Printf("Plugin %q uninstalled successfully\n", pluginName)

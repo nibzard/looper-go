@@ -33,7 +33,7 @@ func NewPluginInstallCommand(cfg *config.Config) *PluginInstallCommand {
 func (c *PluginInstallCommand) Run(ctx context.Context, args []string) error {
 	// Parse flags (simplified - in production use proper flag parsing)
 	if len(args) == 0 {
-		return fmt.Errorf("missing plugin source\n\nUsage: looper plugin install <url|path> [options]")
+		return pluginCommandErrorf("install", "missing plugin source\n\nUsage: looper plugin install <url|path> [options]")
 	}
 
 	source := args[0]
@@ -62,7 +62,7 @@ func (c *PluginInstallCommand) Run(ctx context.Context, args []string) error {
 	case "project":
 		scope = plugin.ScopeProject
 	default:
-		return fmt.Errorf("invalid scope: %s (must be 'user' or 'project')", c.scopeStr)
+		return pluginCommandErrorf("install", "invalid scope: %s (must be 'user' or 'project')", c.scopeStr)
 	}
 
 	// Install the plugin
@@ -97,7 +97,7 @@ func (c *PluginInstallCommand) install(ctx context.Context, source string, scope
 	// Initialize registry
 	registry, err := initializePluginRegistry(c.config)
 	if err != nil {
-		return err
+		return pluginCommandErrorf("install", "initializing plugin registry: %w", err)
 	}
 
 	// Determine source type
@@ -108,7 +108,7 @@ func (c *PluginInstallCommand) install(ctx context.Context, source string, scope
 		// Git URL
 		tempDir, cleanupRequired, err = c.cloneGitRepo(ctx, source)
 		if err != nil {
-			return fmt.Errorf("cloning git repository: %w", err)
+			return pluginCommandErrorf("install", "cloning git repository: %w", err)
 		}
 		defer func() {
 			if cleanupRequired {
@@ -124,28 +124,28 @@ func (c *PluginInstallCommand) install(ctx context.Context, source string, scope
 		if !filepath.IsAbs(tempDir) {
 			abs, err := filepath.Abs(tempDir)
 			if err != nil {
-				return fmt.Errorf("resolving absolute path: %w", err)
+				return pluginCommandErrorf("install", "resolving absolute path: %w", err)
 			}
 			tempDir = abs
 		}
 
 		// Check if directory exists
 		if _, err := os.Stat(tempDir); err != nil {
-			return fmt.Errorf("accessing plugin directory: %w", err)
+			return pluginCommandErrorf("install", "accessing plugin directory: %w", err)
 		}
 	}
 
 	// Parse manifest to get plugin name
 	manifest, err := plugin.ParseManifest(tempDir)
 	if err != nil {
-		return fmt.Errorf("parsing manifest: %w", err)
+		return pluginCommandErrorf("install", "parsing manifest: %w", err)
 	}
 
 	pluginName := manifest.Name
 
 	// Check if plugin already exists
 	if existing, ok := registry.Get(pluginName); ok && !c.force {
-		return fmt.Errorf("plugin %q already installed at %s\nUse --force to reinstall", pluginName, existing.Path)
+		return pluginCommandErrorf("install", "plugin %q already installed at %s\nUse --force to reinstall", pluginName, existing.Path)
 	}
 
 	// Validate plugin unless skipped
@@ -154,7 +154,7 @@ func (c *PluginInstallCommand) install(ctx context.Context, source string, scope
 		result := validator.ValidatePlugin(tempDir)
 
 		if !result.Valid {
-			return fmt.Errorf("plugin validation failed:\n%s", plugin.FormatValidationResult(pluginName, result))
+			return pluginCommandErrorf("install", "plugin validation failed:\n%s", plugin.FormatValidationResult(pluginName, result))
 		}
 
 		if len(result.Warnings) > 0 {
@@ -169,12 +169,12 @@ func (c *PluginInstallCommand) install(ctx context.Context, source string, scope
 	var targetDir string
 	if scope == plugin.ScopeProject {
 		if err := registry.EnsureProjectPluginsDir(); err != nil {
-			return fmt.Errorf("ensuring project plugins directory: %w", err)
+			return pluginCommandErrorf("install", "ensuring project plugins directory: %w", err)
 		}
 		targetDir = filepath.Join(registry.ProjectPluginsDir(), pluginName)
 	} else {
 		if err := registry.EnsureUserPluginsDir(); err != nil {
-			return fmt.Errorf("ensuring user plugins directory: %w", err)
+			return pluginCommandErrorf("install", "ensuring user plugins directory: %w", err)
 		}
 		targetDir = filepath.Join(registry.UserPluginsDir(), pluginName)
 	}
@@ -182,12 +182,12 @@ func (c *PluginInstallCommand) install(ctx context.Context, source string, scope
 	// If installing from a temp directory, copy to target
 	if cleanupRequired {
 		if err := c.copyPluginDir(tempDir, targetDir); err != nil {
-			return fmt.Errorf("copying plugin: %w", err)
+			return pluginCommandErrorf("install", "copying plugin: %w", err)
 		}
 	} else if tempDir != targetDir {
 		// Local path but different from target - copy it
 		if err := c.copyPluginDir(tempDir, targetDir); err != nil {
-			return fmt.Errorf("copying plugin: %w", err)
+			return pluginCommandErrorf("install", "copying plugin: %w", err)
 		}
 	}
 
@@ -206,13 +206,13 @@ func (c *PluginInstallCommand) install(ctx context.Context, source string, scope
 	// Get binary path
 	binaryPath, err := plugin.GetBinaryPath(targetDir, manifest)
 	if err != nil {
-		return fmt.Errorf("getting binary path: %w", err)
+		return pluginCommandErrorf("install", "getting binary path: %w", err)
 	}
 	loadedPlugin.BinaryPath = binaryPath
 
 	// Register the plugin
 	if err := registry.Register(loadedPlugin); err != nil {
-		return fmt.Errorf("registering plugin: %w", err)
+		return pluginCommandErrorf("install", "registering plugin: %w", err)
 	}
 
 	fmt.Printf("Plugin %q installed successfully to %s\n", pluginName, targetDir)
@@ -224,7 +224,7 @@ func (c *PluginInstallCommand) cloneGitRepo(ctx context.Context, url string) (st
 	// Create temp directory
 	tempDir, err := os.MkdirTemp("", "looper-plugin-")
 	if err != nil {
-		return "", false, fmt.Errorf("creating temp directory: %w", err)
+		return "", false, pluginCommandErrorf("install", "creating temp directory: %w", err)
 	}
 
 	// Clone the repository
@@ -234,7 +234,7 @@ func (c *PluginInstallCommand) cloneGitRepo(ctx context.Context, url string) (st
 
 	if err := cmd.Run(); err != nil {
 		os.RemoveAll(tempDir)
-		return "", false, fmt.Errorf("git clone failed: %w", err)
+		return "", false, pluginCommandErrorf("install", "git clone failed: %w", err)
 	}
 
 	return tempDir, true, nil
@@ -249,13 +249,13 @@ func (c *PluginInstallCommand) copyPluginDir(src, dst string) error {
 	// Remove target if it exists (for --force)
 	if _, err := os.Stat(dst); err == nil {
 		if err := os.RemoveAll(dst); err != nil {
-			return fmt.Errorf("removing existing directory: %w", err)
+			return pluginCommandErrorf("install", "removing existing directory: %w", err)
 		}
 	}
 
 	// Create target directory
 	if err := os.MkdirAll(filepath.Dir(dst), 0755); err != nil {
-		return fmt.Errorf("creating parent directory: %w", err)
+		return pluginCommandErrorf("install", "creating parent directory: %w", err)
 	}
 
 	// Copy all files
@@ -271,7 +271,7 @@ func (c *PluginInstallCommand) copyPluginDir(src, dst string) error {
 
 		// Reject relative paths that try to escape (contain "..")
 		if strings.Contains(relPath, "..") {
-			return fmt.Errorf("invalid path: %s (contains path traversal attempt)", relPath)
+			return pluginCommandErrorf("install", "invalid path: %s (contains path traversal attempt)", relPath)
 		}
 
 		targetPath := filepath.Join(dst, relPath)
@@ -280,20 +280,20 @@ func (c *PluginInstallCommand) copyPluginDir(src, dst string) error {
 		// to prevent path traversal attacks
 		absDst, err := filepath.Abs(dst)
 		if err != nil {
-			return fmt.Errorf("resolving absolute destination path: %w", err)
+			return pluginCommandErrorf("install", "resolving absolute destination path: %w", err)
 		}
 		absTarget, err := filepath.Abs(targetPath)
 		if err != nil {
-			return fmt.Errorf("resolving absolute target path: %w", err)
+			return pluginCommandErrorf("install", "resolving absolute target path: %w", err)
 		}
 
 		// Check if the target path is within the destination directory
 		relToDst, err := filepath.Rel(absDst, absTarget)
 		if err != nil {
-			return fmt.Errorf("validating target path: %w", err)
+			return pluginCommandErrorf("install", "validating target path: %w", err)
 		}
 		if strings.HasPrefix(relToDst, "..") {
-			return fmt.Errorf("invalid target path: %s (outside destination directory)", targetPath)
+			return pluginCommandErrorf("install", "invalid target path: %s (outside destination directory)", targetPath)
 		}
 
 		if info.IsDir() {

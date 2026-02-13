@@ -49,7 +49,7 @@ func (c *PluginListCommand) Run(ctx context.Context, args []string) error {
 	// Initialize registry
 	registry, err := initializePluginRegistry(c.config)
 	if err != nil {
-		return err
+		return pluginCommandErrorf("list", "initializing plugin registry: %w", err)
 	}
 
 	// Get all plugins

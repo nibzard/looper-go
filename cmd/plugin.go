@@ -23,6 +23,12 @@ func NewPluginCommand(cfg *config.Config) *PluginCommand {
 	}
 }
 
+// pluginCommandErrorf formats a user-facing plugin error with a consistent prefix.
+func pluginCommandErrorf(command, format string, args ...any) error {
+	args = append([]any{command}, args...)
+	return fmt.Errorf("plugin %s: "+format, args...)
+}
+
 // Run executes the plugin command.
 func (c *PluginCommand) Run(ctx context.Context, args []string) error {
 	if len(args) == 0 {
@@ -48,7 +54,8 @@ func (c *PluginCommand) Run(ctx context.Context, args []string) error {
 	case "help", "-h", "--help":
 		return c.printUsage()
 	default:
-		return fmt.Errorf("unknown plugin command: %s\n\n%w", subcommand, c.printUsage())
+		_ = c.printUsage()
+		return pluginCommandErrorf("plugin", "unknown command: %s", subcommand)
 	}
 }
 

@@ -24,7 +24,7 @@ func NewPluginInfoCommand(cfg *config.Config) *PluginInfoCommand {
 // Run executes the plugin info command.
 func (c *PluginInfoCommand) Run(ctx context.Context, args []string) error {
 	if len(args) == 0 {
-		return fmt.Errorf("missing plugin name\n\nUsage: looper plugin info <name>")
+		return pluginCommandErrorf("info", "missing plugin name\n\nUsage: looper plugin info <name>")
 	}
 
 	pluginName := args[0]
@@ -32,13 +32,13 @@ func (c *PluginInfoCommand) Run(ctx context.Context, args []string) error {
 	// Initialize registry
 	registry, err := initializePluginRegistry(c.config)
 	if err != nil {
-		return err
+		return pluginCommandErrorf("info", "initializing plugin registry: %w", err)
 	}
 
 	// Get plugin
 	p, ok := registry.Get(pluginName)
 	if !ok {
-		return fmt.Errorf("plugin %q not found", pluginName)
+		return pluginCommandErrorf("info", "plugin %q not found", pluginName)
 	}
 
 	// Print plugin info

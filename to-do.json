@@ -1757,14 +1757,21 @@
       "title": "Standardize error messages across plugin commands",
       "description": "Plugin error messages use inconsistent formats. Create a centralized error formatting utility for user-facing plugin errors.",
       "priority": 4,
-      "status": "todo",
+      "status": "done",
       "tags": [
         "plugins",
         "ux"
       ],
       "files": [
-        "cmd/plugin_*.go"
-      ]
+        "cmd/plugin.go",
+        "cmd/plugin_create.go",
+        "cmd/plugin_info.go",
+        "cmd/plugin_install.go",
+        "cmd/plugin_list.go",
+        "cmd/plugin_uninstall.go",
+        "cmd/plugin_validate.go"
+      ],
+      "updated_at": "2026-02-13T00:23:07Z"
     },
     {
       "id": "T091",
