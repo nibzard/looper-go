@@ -133,6 +133,8 @@ func (l *Loader) loadPluginsFromDir(dir string, scope PluginScope) ([]*Plugin, e
 	var plugins []*Plugin
 
 	for _, entry := range entries {
+		pluginPath := filepath.Join(dir, entry.Name())
+
 		// Skip non-directories
 		if !entry.IsDir() {
 			l.logDiscoveryFailure(
@@ -145,7 +147,7 @@ func (l *Loader) loadPluginsFromDir(dir string, scope PluginScope) ([]*Plugin, e
 		}
 
 		pluginName := entry.Name()
-		pluginPath := filepath.Join(dir, pluginName)
+		// pluginPath already includes the entry name at this point.
 
 		// Load the plugin
 		plugin, err := l.loadPlugin(pluginPath, scope)

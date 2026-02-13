@@ -1806,9 +1806,10 @@
         "architecture"
       ],
       "files": [
-        "ARCHITECTURE.md"
+        "ARCHITECTURE.md",
+        "to-do.json"
       ],
-      "updated_at": "2026-02-13T00:27:59Z"
+      "updated_at": "2026-02-13T00:28:08Z"
     },
     {
       "id": "T093",
@@ -1825,6 +1826,72 @@
         "to-do.json"
       ],
       "updated_at": "2026-02-13T00:27:29Z"
+    },
+    {
+      "id": "T094",
+      "title": "Fix undefined pluginPath usage in plugin directory discovery",
+      "description": "internal/plugin/loader.go calls logDiscoveryFailure with pluginPath before pluginPath is defined in loadPluginsFromDir, causing a compile-time failure.",
+      "priority": 1,
+      "status": "done",
+      "details": "Define pluginPath before non-directory discovery checks and use the concrete entry path in plugin discovery failures.",
+      "files": [
+        "internal/plugin/loader.go"
+      ],
+      "updated_at": "2026-02-13T07:54:04Z"
+    },
+    {
+      "id": "T095",
+      "title": "Prevent generic agent parser from hanging on error channel",
+      "description": "internal/agents/generic.go never closes the errs channel in runWithParser, so ranging over it can block forever.",
+      "priority": 1,
+      "status": "todo",
+      "details": "Close errs with defer once all goroutines complete (or close a dedicated error channel in a completion goroutine) before range loops over it.",
+      "files": [
+        "internal/agents/generic.go"
+      ]
+    },
+    {
+      "id": "T096",
+      "title": "Honor plugin list --all flag behavior",
+      "description": "cmd/plugin_list.go parses --all into c.showAll but never uses it, leaving users with no way to toggle filtering behavior advertised by the flag.",
+      "priority": 2,
+      "status": "todo",
+      "details": "Use c.showAll when selecting which plugin registry entries to print and document the visible behavior in help/CLI output if needed.",
+      "files": [
+        "cmd/plugin_list.go"
+      ]
+    },
+    {
+      "id": "T097",
+      "title": "Rework plugin install local path validation for valid paths",
+      "description": "Path handling in cmd/plugin_install.go can over-reject legitimate local plugin paths when checking Rel/.. semantics.",
+      "priority": 2,
+      "status": "todo",
+      "details": "Tighten path validation to reject true traversal while allowing legitimate file path segments; add regression coverage for valid absolute and normalized paths.",
+      "files": [
+        "cmd/plugin_install.go"
+      ]
+    },
+    {
+      "id": "T098",
+      "title": "Fix skipped non-directory plugin discovery diagnostics",
+      "description": "Discovery diagnostics for non-directory entries in plugin loading are currently unreliable because path reporting uses inconsistent variables after refactors.",
+      "priority": 3,
+      "status": "todo",
+      "details": "Ensure non-directory/invalid entries are logged against their concrete path and include consistent context for users running with verbose discovery logging.",
+      "files": [
+        "internal/plugin/loader.go"
+      ]
+    },
+    {
+      "id": "PROJECT-DONE",
+      "title": "Project done: no new tasks",
+      "status": "done",
+      "priority": 5,
+      "tags": [
+        "project-done"
+      ],
+      "details": "Review of all tracked source_files found no new code or documentation tasks to add."
     }
   ]
 }
