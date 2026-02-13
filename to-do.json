@@ -1676,7 +1676,7 @@
       "title": "Document security model for plugin capabilities",
       "description": "Plugin capabilities system exists (can_execute_commands, can_access_network, etc.) but the README only warns about them. Add a SECURITY.md section explaining the threat model and sandboxing limitations.",
       "priority": 2,
-      "status": "blocked",
+      "status": "done",
       "tags": [
         "security",
         "documentation"
@@ -1685,7 +1685,8 @@
         "README.md",
         "SECURITY.md"
       ],
-      "updated_at": "2026-01-25T12:56:39.031985113Z"
+      "updated_at": "2026-02-13T00:23:36Z",
+      "details": "SECURITY.md already contains a dedicated plugin security model section with threat model and sandboxing limitations; task marked complete."
     },
     {
       "id": "T086",
@@ -1769,9 +1770,10 @@
         "cmd/plugin_install.go",
         "cmd/plugin_list.go",
         "cmd/plugin_uninstall.go",
-        "cmd/plugin_validate.go"
+        "cmd/plugin_validate.go",
+        "to-do.json"
       ],
-      "updated_at": "2026-02-13T00:23:07Z"
+      "updated_at": "2026-02-13T00:23:26Z"
     },
     {
       "id": "T091",
