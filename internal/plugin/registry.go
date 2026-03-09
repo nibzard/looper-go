@@ -345,7 +345,7 @@ func (r *Registry) ProjectRoot() string {
 // EnsureProjectPluginsDir creates the project plugins directory if it doesn't exist.
 func (r *Registry) EnsureProjectPluginsDir() error {
 	r.mu.Lock()
-	defer r.mu.RUnlock()
+	defer r.mu.Unlock()
 
 	if r.loader == nil {
 		return fmt.Errorf("registry not initialized")

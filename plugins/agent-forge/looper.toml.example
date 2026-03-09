@@ -1,0 +1,11 @@
+workflow = "agent-forge"
+
+[workflows.agent-forge]
+url = "https://docs.vendor.com/agent"
+agent_name = "acme-agent"
+agent_type = "acme-agent"
+agent_display_name = "Acme Agent"
+output_dir = "./plugins"
+mode = "create"
+max_iterations = 1
+install_scope = "project"

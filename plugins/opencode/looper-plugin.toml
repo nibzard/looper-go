@@ -1,0 +1,27 @@
+name = "opencode"
+version = "1.0.0"
+category = "agent"
+description = "OpenCode agent plugin - runs the opencode CLI"
+
+[plugin]
+  binary = "./bin/opencode"
+  author = "Looper Contributors"
+  homepage = "https://opencode.ai/docs"
+  license = "MIT"
+  min_looper_version = "0.1.0"
+
+[agent]
+  type = "opencode"
+  supports_streaming = false
+  supports_tools = false
+  supports_mcp = false
+  default_prompt_format = "arg"
+
+[capabilities]
+  can_modify_files = true
+  can_execute_commands = true
+  can_access_network = true
+  can_access_env = true
+
+[dependencies]
+  binaries = ["opencode"]

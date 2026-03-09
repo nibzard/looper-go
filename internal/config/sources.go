@@ -92,6 +92,7 @@ func setDefaults(cfg *Config) {
 	cfg.TodoFile = DefaultTodoFile
 	cfg.SchemaFile = DefaultSchemaFile
 	cfg.LogDir = DefaultLogDir
+	cfg.LogFile = ""
 	cfg.MaxIterations = DefaultMaxIterations
 	cfg.ApplySummary = DefaultApplySummary
 	cfg.GitInit = true
@@ -117,14 +118,14 @@ func setDefaults(cfg *Config) {
 
 	// Default agent binaries with parsers
 	cfg.Agents.SetAgent("codex", Agent{
-		Binary:      DefaultAgentBinaries()["codex"],
+		Binary:       DefaultAgentBinaries()["codex"],
 		PromptFormat: PromptFormatStdin,
-		Parser:      "codex_parser.py",
+		Parser:       "codex_parser.py",
 	})
 	cfg.Agents.SetAgent("claude", Agent{
-		Binary:      DefaultAgentBinaries()["claude"],
+		Binary:       DefaultAgentBinaries()["claude"],
 		PromptFormat: PromptFormatArg,
-		Parser:      "claude_parser.py",
+		Parser:       "claude_parser.py",
 	})
 }
 

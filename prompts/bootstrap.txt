@@ -8,6 +8,8 @@ Rules:
 - Brainstorm and expand the user's idea into a comprehensive set of actionable tasks.
 - Create "{{.TodoPath}}" using the schema in "{{.SchemaPath}}".
 - Set source_files to [] since this is prompt-driven bootstrapping.
+- Do not read or analyze the current directory or repo files.
+- Do not run rg/ls/cat to discover context outside the user prompt.
 - Break down the user's idea into specific, implementable tasks.
 - For each task, provide:
   - title: A concise, actionable summary (required)

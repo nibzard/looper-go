@@ -13,7 +13,13 @@
       "description": "Create a README.md file documenting the project setup and usage.",
       "reference": "README.md",
       "priority": 1,
-      "status": "todo"
+      "status": "done",
+      "details": "Updated `.looper/todo.json` for task `T001`: status set to `done`, `updated_at` refreshed, execution details added, and `README.md` recorded in files; no additional code changes were required since `README.md` already documents setup and usage.",
+      "files": [
+        "README.md",
+        ".looper/todo.json"
+      ],
+      "updated_at": "2026-02-14T11:52:43.700530433Z"
     }
   ]
 }

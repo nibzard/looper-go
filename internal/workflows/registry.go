@@ -41,8 +41,10 @@ func New(workflowType WorkflowType, cfg interface{}, workDir string, todoFile in
 	pluginRegistry := plugin.GetRegistry()
 	if pluginRegistry.IsInitialized() {
 		if p := pluginRegistry.GetByWorkflowType(string(workflowType)); p != nil {
-			// Use the plugin
-			return NewPluginWorkflow(p, cfg, workDir, todoFile)
+			// Only use non-builtin plugins; built-ins are implemented in code.
+			if p.Scope != plugin.ScopeBuiltin {
+				return NewPluginWorkflow(p, cfg, workDir, todoFile)
+			}
 		}
 	}
 

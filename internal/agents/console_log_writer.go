@@ -36,7 +36,15 @@ type ConsoleLogWriter struct {
 
 // NewConsoleLogWriter creates a new console log writer with the given options.
 func NewConsoleLogWriter(opts ConsoleLogOptions) *ConsoleLogWriter {
-	logger := log.NewWithOptions(os.Stdout, log.Options{
+	return NewConsoleLogWriterWithOutput(opts, os.Stdout)
+}
+
+// NewConsoleLogWriterWithOutput creates a console log writer that writes to the provided output.
+func NewConsoleLogWriterWithOutput(opts ConsoleLogOptions, out io.Writer) *ConsoleLogWriter {
+	if out == nil {
+		out = os.Stdout
+	}
+	logger := log.NewWithOptions(out, log.Options{
 		Level:           opts.Level,
 		Formatter:       opts.Formatter,
 		ReportTimestamp: opts.ReportTimestamp,

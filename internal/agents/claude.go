@@ -91,28 +91,11 @@ func (a *claudeAgent) processStreamJSON(
 			return "", err
 		}
 
-		// Check for assistant events with text content
-		// These may contain the final summary JSON
-		// Note: The stream-json format uses type "assistant"
-		if msgType, ok := raw["type"].(string); ok && msgType == "assistant" {
-			// Extract text content from message.content array
-			// The content is an array like: [{type:"text", text:"..."}, {type:"tool_use", ...}]
-			var contentBuilder strings.Builder
-			if message, ok := raw["message"].(map[string]any); ok {
-				if contentArray, ok := message["content"].([]any); ok {
-					for _, item := range contentArray {
-						if contentItem, ok := item.(map[string]any); ok {
-							if itemType, ok := contentItem["type"].(string); ok && itemType == "text" {
-								if text, ok := contentItem["text"].(string); ok {
-									contentBuilder.WriteString(text)
-								}
-							}
-						}
-					}
-				}
-			}
-
-			content := contentBuilder.String()
+		// Check for assistant events with text content.
+		// These may contain the final summary JSON.
+		// Note: stream-json can emit "assistant" or "assistant_message" types.
+		if msgType, ok := raw["type"].(string); ok && (msgType == "assistant" || msgType == "assistant_message") {
+			content := extractTextFromMessage(raw)
 			if content != "" {
 				// Try to extract JSON from the content (handles markdown code blocks)
 				if jsonStr := extractJSON(content); jsonStr != "" {

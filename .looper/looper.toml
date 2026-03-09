@@ -42,7 +42,7 @@ loop_delay_seconds = 0
 binary = "codex"
 model = ""
 # reasoning = "medium"  # Optional: low, medium, or high reasoning effort
-# args = ["--flag", "value"]  # Optional extra args to pass to codex
+args = ["--sandbox", "workspace-write", "--full-auto", "--skip-git-repo-check", "--add-dir", "/home/niko/looper-go"]
 
 [agents.claude]
 binary = "claude"
@@ -54,3 +54,27 @@ model = ""
 # [agents.opencode]
 # binary = "opencode"
 # model = "custom-model"
+
+# Role-based agent selection (preferred by current config)
+[roles]
+iter = "codex"
+review = "codex"
+repair = "codex"
+bootstrap = "codex"
+
+# Meta workflow: agent-forge (example)
+[workflows.agent-forge]
+url = "https://opencode.ai/docs"
+agent_name = "opencode"
+agent_type = "opencode"
+agent_display_name = "OpenCode"
+output_dir = "./plugins"
+mode = "update"
+max_iterations = 3
+install_scope = "project"
+looper_bin = "/home/niko/looper-go/looper"
+keep_tmp = true
+prompt_extra = """Additional rules:
+- Do not browse or fetch the URL; treat it as a string input only.
+- Do not run \"looper plugin create\" in the target repo; assume the plugin exists.
+- Work only in the temp directory and copy the final plugin into the target repo at the end."""

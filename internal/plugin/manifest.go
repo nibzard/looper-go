@@ -282,7 +282,7 @@ func AgentManifestForType(agentType string) *Manifest {
 	manifest := CreateDefaultManifest(agentType, "agent")
 	manifest.Agent = &AgentConfig{
 		Type:                agentType,
-		SupportsStreaming:   true,
+		SupportsStreaming:   false,
 		SupportsTools:       true,
 		DefaultPromptFormat: "stdin",
 	}
@@ -299,10 +299,10 @@ func AgentManifestForType(agentType string) *Manifest {
 func WorkflowManifestForType(workflowType string) *Manifest {
 	manifest := CreateDefaultManifest(workflowType, "workflow")
 	manifest.Workflow = &WorkflowConfig{
-		Type:           workflowType,
+		Type:             workflowType,
 		SupportsParallel: false,
-		SupportsReview: true,
-		MaxIterations:  50,
+		SupportsReview:   true,
+		MaxIterations:    50,
 	}
 	return manifest
 }

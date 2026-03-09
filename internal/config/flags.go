@@ -36,20 +36,23 @@ func parseFlagsHelper(cfg *Config, fs *flag.FlagSet, args []string, sources map[
 	var bindings []flagBinding
 
 	// Path flags
-	var todoFile, schemaFile, logDir string
+	var todoFile, schemaFile, logDir, logFile string
 	if sources == nil {
 		// Direct binding for non-source-tracking case
 		fs.StringVar(&cfg.TodoFile, "todo", cfg.TodoFile, "Path to task file")
 		fs.StringVar(&cfg.SchemaFile, "schema", cfg.SchemaFile, "Path to schema file")
 		fs.StringVar(&cfg.LogDir, "log-dir", cfg.LogDir, "Log directory")
+		fs.StringVar(&cfg.LogFile, "log-file", cfg.LogFile, "Log file for console output (optional)")
 	} else {
 		fs.StringVar(&todoFile, "todo", cfg.TodoFile, "")
 		fs.StringVar(&schemaFile, "schema", cfg.SchemaFile, "")
 		fs.StringVar(&logDir, "log-dir", cfg.LogDir, "")
+		fs.StringVar(&logFile, "log-file", cfg.LogFile, "")
 		bindings = append(bindings,
 			flagBinding{name: "todo", target: &todoFile},
 			flagBinding{name: "schema", target: &schemaFile},
 			flagBinding{name: "log-dir", target: &logDir},
+			flagBinding{name: "log-file", target: &logFile},
 		)
 	}
 
@@ -216,32 +219,33 @@ func parseFlagsHelper(cfg *Config, fs *flag.FlagSet, args []string, sources map[
 
 	// Map flag names to source field names
 	flagToSource := map[string]string{
-		"todo":               "todo_file",
-		"schema":             "schema_file",
-		"log-dir":            "log_dir",
-		"max-iterations":     "max_iterations",
-		"apply-summary":      "apply_summary",
-		"git-init":           "git_init",
-		"hook":               "hook_command",
-		"loop-delay":         "loop_delay_seconds",
-		"workflow":           "workflow",
-		"log-level":          "log_level",
-		"log-format":         "log_format",
-		"log-timestamps":     "log_timestamps",
-		"log-caller":         "log_caller",
-		"parallel":           "parallel_enabled",
-		"max-tasks":          "parallel_max_tasks",
+		"todo":                "todo_file",
+		"schema":              "schema_file",
+		"log-dir":             "log_dir",
+		"log-file":            "log_file",
+		"max-iterations":      "max_iterations",
+		"apply-summary":       "apply_summary",
+		"git-init":            "git_init",
+		"hook":                "hook_command",
+		"loop-delay":          "loop_delay_seconds",
+		"workflow":            "workflow",
+		"log-level":           "log_level",
+		"log-format":          "log_format",
+		"log-timestamps":      "log_timestamps",
+		"log-caller":          "log_caller",
+		"parallel":            "parallel_enabled",
+		"max-tasks":           "parallel_max_tasks",
 		"max-agents-per-task": "parallel_max_agents_per_task",
-		"strategy":           "parallel_strategy",
-		"fail-fast":          "parallel_fail_fast",
-		"output-mode":        "parallel_output_mode",
-		"codex-bin":          "codex_binary",
-		"claude-bin":         "claude_binary",
-		"codex-model":        "codex_model",
-		"claude-model":       "claude_model",
-		"codex-reasoning":    "codex_reasoning",
-		"codex-args":         "codex_args",
-		"claude-args":        "claude_args",
+		"strategy":            "parallel_strategy",
+		"fail-fast":           "parallel_fail_fast",
+		"output-mode":         "parallel_output_mode",
+		"codex-bin":           "codex_binary",
+		"claude-bin":          "claude_binary",
+		"codex-model":         "codex_model",
+		"claude-model":        "claude_model",
+		"codex-reasoning":     "codex_reasoning",
+		"codex-args":          "codex_args",
+		"claude-args":         "claude_args",
 	}
 
 	// Track which flags were set and apply to config
@@ -276,6 +280,9 @@ func parseFlagsHelper(cfg *Config, fs *flag.FlagSet, args []string, sources map[
 		}
 		if flagSet["log-dir"] {
 			cfg.LogDir = logDir
+		}
+		if flagSet["log-file"] {
+			cfg.LogFile = logFile
 		}
 		if flagSet["prompt-dir"] {
 			cfg.PromptDir = promptDir

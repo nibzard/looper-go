@@ -4,9 +4,9 @@ package agents
 import (
 	"context"
 	"fmt"
-	"os"
 	"time"
 
+	"github.com/charmbracelet/log"
 	"github.com/nibzard/looper-go/internal/plugin"
 )
 
@@ -190,8 +190,11 @@ func LoadAndRegisterAgentPlugins() error {
 
 	for _, p := range registry.ListAgents() {
 		if err := RegisterAgentPlugin(p); err != nil {
-			// Log warning but continue loading other plugins
-			fmt.Fprintf(os.Stderr, "warning: failed to register agent plugin %s: %v\n", p.Name, err)
+			// Continue loading other plugins, but log registration failures with context.
+			log.Error("failed to register agent plugin",
+				"plugin", p.Name,
+				"error", err,
+			)
 			continue
 		}
 	}

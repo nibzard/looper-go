@@ -124,7 +124,7 @@ looper push -y
 # Validate task file against schema
 looper validate
 looper validate path/to/tasks.json
-looper validate --schema custom-schema.json
+looper --todo path/to/tasks.json validate --schema custom-schema.json
 
 # Format task file with stable ordering
 looper fmt
@@ -422,6 +422,7 @@ Create `looper.toml` (or `.looper.toml`) in your project directory:
 todo_file = "to-do.json"
 schema_file = "to-do.schema.json"
 log_dir = "~/.looper"
+log_file = ""  # Optional: write console logs to a file instead of stdout
 
 # Loop settings
 max_iterations = 50
@@ -790,6 +791,7 @@ log_caller = false
 - `LOOPER_LOG_FORMAT` - Log format: `text`, `json`, `logfmt` (default: `text`)
 - `LOOPER_LOG_TIMESTAMPS` - Show timestamps in logs (1/0, default: 1)
 - `LOOPER_LOG_CALLER` - Show caller location (file:line) in logs (1/0, default: 0)
+- `LOOPER_LOG_FILE` - Write console logs to a file instead of stdout (optional)
 
 **Agent settings:**
 - `CODEX_BIN` / `CLAUDE_BIN` - Agent binary paths (on Windows, use `codex.exe` / `claude.exe`)
@@ -809,7 +811,7 @@ log_caller = false
 ### CLI Flags
 
 Global flags (place before the subcommand):
-- `--todo`, `--schema`, `--log-dir`
+- `--todo`, `--schema`, `--log-dir`, `--log-file`
 - `--log-level`, `--log-format`, `--log-timestamps`, `--log-caller`
 - `--codex-bin`, `--claude-bin`, `--codex-model`, `--claude-model`, `--codex-reasoning`, `--codex-args`, `--claude-args`
 
@@ -1247,6 +1249,11 @@ Plugins communicate via JSON-RPC over stdin/stdout:
 }
 ```
 
+**Adapter Best Practices**
+
+See `AGENT_PLUGIN_ADAPTER.md` for a minimal adapter contract and reference approach that keeps
+JSON-RPC stdout clean and maps Looper prompts to a single vendor CLI/API invocation.
+
 ### Plugin Locations
 
 Plugins are searched in priority order:
@@ -1274,7 +1281,7 @@ min_looper_version = "0.1.0"
 
 [agent]
 type = "my-agent"
-supports_streaming = true
+supports_streaming = false
 supports_tools = true
 default_prompt_format = "stdin"
 

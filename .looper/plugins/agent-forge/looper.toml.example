@@ -1,0 +1,10 @@
+workflow = "agent-forge"
+
+[workflows.agent-forge]
+url = "https://docs.vendor.com/agent"
+agent_name = "vendor-agent"
+agent_type = "vendor-agent"
+output_dir = "./plugins"
+mode = "create"
+max_iterations = 1
+install_scope = "project"

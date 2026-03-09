@@ -1,0 +1,27 @@
+# Looper Plugin Manifest for agent-forge
+
+name = "agent-forge"
+version = "0.1.0"
+category = "workflow"
+description = "Meta workflow that invokes Looper to generate or update agent plugins from a URL"
+
+[plugin]
+binary = "./bin/agent-forge"
+author = "Looper Contributors"
+license = "MIT"
+min_looper_version = "0.1.0"
+
+[workflow]
+type = "agent-forge"
+supports_parallel = false
+supports_review = false
+max_iterations = 1
+
+[capabilities]
+can_modify_files = true
+can_execute_commands = true
+can_access_network = false
+can_access_env = true
+
+[dependencies]
+binaries = ["looper", "jq"]

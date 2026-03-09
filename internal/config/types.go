@@ -49,6 +49,7 @@ type Config struct {
 	TodoFile   string `toml:"todo_file"`
 	SchemaFile string `toml:"schema_file"`
 	LogDir     string `toml:"log_dir"`
+	LogFile    string `toml:"log_file"`
 	PromptDir  string `toml:"-"` // Hidden, dev-only (requires LOOPER_PROMPT_MODE=dev)
 
 	// Dev options (hidden, require LOOPER_PROMPT_MODE=dev)
@@ -172,12 +173,12 @@ const (
 
 // Agent holds configuration for a single agent type.
 type Agent struct {
-	Binary      string       `toml:"binary"`
-	Model       string       `toml:"model"`
-	Reasoning   string       `toml:"reasoning"` // Reasoning effort for codex (e.g., "low", "medium", "high")
-	Args        []string     `toml:"args"`      // Extra arguments passed to the agent binary
+	Binary       string       `toml:"binary"`
+	Model        string       `toml:"model"`
+	Reasoning    string       `toml:"reasoning"`     // Reasoning effort for codex (e.g., "low", "medium", "high")
+	Args         []string     `toml:"args"`          // Extra arguments passed to the agent binary
 	PromptFormat PromptFormat `toml:"prompt_format"` // How to pass the prompt: "stdin" or "arg"
-	Parser      string       `toml:"parser"`   // Parser script path (e.g., "claude_parser.py", "~/.looper/parsers/custom.js", "builtin:claude")
+	Parser       string       `toml:"parser"`        // Parser script path (e.g., "claude_parser.py", "~/.looper/parsers/custom.js", "builtin:claude")
 	// Additional flags can be added here as needed
 }
 

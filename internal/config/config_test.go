@@ -7,6 +7,7 @@ import (
 	"path/filepath"
 	"reflect"
 	"runtime"
+	"strings"
 	"testing"
 )
 
@@ -734,5 +735,32 @@ func TestOSUserConfigDir(t *testing.T) {
 	// Verify the path is absolute
 	if !filepath.IsAbs(dir) {
 		t.Errorf("osUserConfigDir() = %q, want absolute path", dir)
+	}
+}
+
+func TestWorkflowConfigValidationWarnings(t *testing.T) {
+	cfg := &Config{
+		WorkflowConfigs: map[string]map[string]any{
+			"traditional":     {},
+			"parallel":        {},
+			"tradtional":      {},
+			"custom-workflow": {},
+		},
+	}
+
+	warnings := workflowConfigValidationWarnings(cfg)
+	if len(warnings) != 2 {
+		t.Fatalf("workflowConfigValidationWarnings() len: got %d, want 2", len(warnings))
+	}
+
+	joined := strings.Join(warnings, "\n")
+	if !strings.Contains(joined, "workflow configuration section [workflows.tradtional] is not recognized") {
+		t.Fatalf("missing typo warning: %q", joined)
+	}
+	if !strings.Contains(joined, "Did you mean [workflows.traditional]?") {
+		t.Fatalf("missing typo suggestion: %q", joined)
+	}
+	if !strings.Contains(joined, "workflow configuration section [workflows.custom-workflow] is not recognized") {
+		t.Fatalf("missing custom warning: %q", joined)
 	}
 }

@@ -192,6 +192,15 @@ func runCommand(ctx context.Context, cfg *config.Config, args []string) error {
 	cfg.Parallel.FailFast = *failFast
 	cfg.Parallel.OutputMode = config.ParallelOutputMode(*outputMode)
 
+	// Initialize plugin registry early so plugin workflows/agents are available during bootstrap.
+	workflowType := workflows.WorkflowType(cfg.Workflow)
+	if _, err := initializePluginRegistry(cfg); err != nil {
+		if !workflows.IsRegistered(workflowType) {
+			return fmt.Errorf("initializing plugin registry: %w", err)
+		}
+		fmt.Fprintf(os.Stderr, "Warning: initializing plugin registry failed: %v\n", err)
+	}
+
 	// Make todo file path absolute
 	if !filepath.IsAbs(cfg.TodoFile) {
 		cfg.TodoFile = filepath.Join(cfg.ProjectRoot, cfg.TodoFile)
@@ -223,7 +232,6 @@ func runCommand(ctx context.Context, cfg *config.Config, args []string) error {
 	}
 
 	// Create and run workflow
-	workflowType := workflows.WorkflowType(cfg.Workflow)
 	w, err := workflows.New(workflowType, cfg, cfg.ProjectRoot, todoFile)
 	if err != nil {
 		return fmt.Errorf("creating workflow: %w", err)
@@ -284,6 +292,9 @@ func doctorCommand(cfg *config.Config, args []string) error {
 	}
 	promptDir := resolvePromptDir(cfg)
 
+	// Initialize plugin registry early so plugin agent/workflow types are recognized.
+	registry, registryErr := initializePluginRegistry(cfg)
+
 	fmt.Println("Looper Doctor")
 	fmt.Println("=============")
 	fmt.Println()
@@ -308,8 +319,8 @@ func doctorCommand(cfg *config.Config, args []string) error {
 
 	// Check required roles
 	requiredRoles := []struct {
-		name   string
-		role   string
+		name         string
+		role         string
 		defaultValue string
 	}{
 		{"Iteration", "iter", "claude"},
@@ -336,8 +347,38 @@ func doctorCommand(cfg *config.Config, args []string) error {
 	}
 	fmt.Println()
 
+	if registryErr != nil {
+		fmt.Printf("Plugin registry: ⚠️  %v\n\n", registryErr)
+	}
+
+	// Check workflow registration (built-in or plugin)
+	fmt.Printf("Workflow: %s\n", cfg.Workflow)
+	workflowType := workflows.WorkflowType(cfg.Workflow)
+	if workflows.IsRegistered(workflowType) {
+		fmt.Println("  ✅ OK")
+	} else if registry != nil && registry.IsInitialized() {
+		if p := registry.GetByWorkflowType(cfg.Workflow); p != nil {
+			if !checkPluginBinary("workflow", p) {
+				allOK = false
+			}
+		} else {
+			fmt.Println("  ❌ Not registered (built-in or plugin)")
+			allOK = false
+		}
+	} else {
+		fmt.Println("  ❌ Not registered (built-in or plugin)")
+		allOK = false
+	}
+	fmt.Println()
+
 	fmt.Println("Dependencies:")
 	for _, agent := range requiredAgentsFromRoles(cfg) {
+		if p := agents.GetPluginForAgentType(agent); p != nil {
+			if !checkPluginBinary(agent, p) {
+				allOK = false
+			}
+			continue
+		}
 		if !checkBinary(agent, cfg.GetAgentBinary(agent), true) {
 			allOK = false
 		}
@@ -1172,7 +1213,9 @@ func printUsage(fs *flag.FlagSet, w io.Writer) {
 	fmt.Fprintln(w, "Looper - A deterministic, autonomous loop runner")
 	fmt.Fprintln(w)
 	fmt.Fprintln(w, "Usage:")
-	fmt.Fprintln(w, "  looper [command] [options]")
+	fmt.Fprintln(w, "  looper [global options] <command> [command options]")
+	fmt.Fprintln(w, "  looper [global options]            # defaults to run")
+	fmt.Fprintln(w, "  Note: global options must appear before the command")
 	fmt.Fprintln(w)
 	fmt.Fprintln(w, "Commands:")
 	fmt.Fprintln(w, "  run [file]    Run the loop (default command)")
@@ -1495,6 +1538,33 @@ func checkBinary(label, binary string, required bool) bool {
 	return true
 }
 
+func checkPluginBinary(label string, p *plugin.Plugin) bool {
+	if p == nil {
+		fmt.Printf("  %s: <missing plugin>\n", label)
+		fmt.Println("  ❌ Plugin not found")
+		return false
+	}
+
+	fmt.Printf("  %s (plugin): %s\n", label, p.BinaryPath)
+	if p.Scope == plugin.ScopeBuiltin {
+		fmt.Println("  ✅ Built-in")
+		return true
+	}
+	if err := plugin.ValidateBinaryPath(p.BinaryPath); err != nil {
+		fmt.Printf("  ❌ %v\n", err)
+		return false
+	}
+	fmt.Println("  ✅ OK")
+
+	if p.Manifest != nil && p.Manifest.Dependencies != nil {
+		for _, bin := range p.Manifest.Dependencies.Binaries {
+			_ = checkBinary("dependency", bin, false)
+		}
+	}
+
+	return true
+}
+
 func isExecutablePath(path string, info os.FileInfo) bool {
 	if info == nil {
 		return false
@@ -1625,11 +1695,11 @@ func verifyTodoFileCreated(todoPath string) error {
 // buildAgentConfigFromConfig creates an agent configuration from a config object.
 func buildAgentConfigFromConfig(cfg *config.Config, agentType, workDir string) agents.Config {
 	return agents.Config{
-		Binary:   cfg.GetAgentBinary(agentType),
-		Model:    cfg.GetAgentModel(agentType),
+		Binary:    cfg.GetAgentBinary(agentType),
+		Model:     cfg.GetAgentModel(agentType),
 		Reasoning: cfg.GetAgentReasoning(agentType),
-		Args:     cfg.GetAgentArgs(agentType),
-		WorkDir:  workDir,
+		Args:      cfg.GetAgentArgs(agentType),
+		WorkDir:   workDir,
 	}
 }
 

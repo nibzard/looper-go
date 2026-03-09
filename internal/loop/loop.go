@@ -32,6 +32,9 @@ type Loop struct {
 	summarySchemaPath string
 	runLogger         *logging.RunLogger
 	logWriter         agents.LogWriter
+	consoleLogWriter  agents.LogWriter
+	consoleLogFile    *os.File
+	todoMu            sync.Mutex
 	workDir           string
 }
 
@@ -80,6 +83,30 @@ func New(cfg *config.Config, workDir string) (*Loop, error) {
 	}
 	logWriter := agents.NewIOStreamLogWriter(runLogger.Writer())
 
+	var consoleLogWriter agents.LogWriter
+	var consoleLogFile *os.File
+	if cfg.LogFile != "" {
+		logDir := filepath.Dir(cfg.LogFile)
+		if logDir != "" && logDir != "." {
+			if err := os.MkdirAll(logDir, 0755); err != nil {
+				return nil, fmt.Errorf("create log file directory: %w", err)
+			}
+		}
+		f, err := os.OpenFile(cfg.LogFile, os.O_CREATE|os.O_APPEND|os.O_WRONLY, 0644)
+		if err != nil {
+			return nil, fmt.Errorf("open log file: %w", err)
+		}
+		consoleLogFile = f
+		consoleOpts := agents.ConsoleLogOptions{
+			Level:           agents.ParseLogLevel(cfg.LogLevel),
+			Formatter:       agents.ParseLogFormatter(cfg.LogFormat),
+			ReportTimestamp: cfg.LogTimestamps,
+			ReportCaller:    cfg.LogCaller,
+			Prefix:          "looper",
+		}
+		consoleLogWriter = agents.NewConsoleLogWriterWithOutput(consoleOpts, f)
+	}
+
 	return &Loop{
 		cfg:               cfg,
 		promptStore:       promptStore,
@@ -90,6 +117,8 @@ func New(cfg *config.Config, workDir string) (*Loop, error) {
 		summarySchemaPath: summarySchemaPath,
 		runLogger:         runLogger,
 		logWriter:         logWriter,
+		consoleLogWriter:  consoleLogWriter,
+		consoleLogFile:    consoleLogFile,
 		workDir:           workDir,
 	}, nil
 }
@@ -392,6 +421,9 @@ func (l *Loop) Run(ctx context.Context) error {
 	if l.runLogger != nil {
 		defer l.runLogger.Close()
 	}
+	if l.consoleLogFile != nil {
+		defer l.consoleLogFile.Close()
+	}
 
 	// Dispatch to parallel or sequential execution
 	if l.cfg.Parallel.Enabled {
@@ -511,6 +543,9 @@ func (l *Loop) applySummary(summary *agents.Summary) error {
 		return nil
 	}
 
+	l.todoMu.Lock()
+	defer l.todoMu.Unlock()
+
 	// Map status
 	var status todo.Status
 	switch summary.Status {
@@ -559,12 +594,14 @@ func (l *Loop) applySummary(summary *agents.Summary) error {
 		})
 	}
 
-	return l.saveTodo()
+	return l.saveTodoLocked()
 }
 
 // addProjectDoneMarker adds a project-done task to indicate completion.
 func (l *Loop) addProjectDoneMarker() {
-	if l.hasProjectDoneMarker() {
+	l.todoMu.Lock()
+	defer l.todoMu.Unlock()
+	if l.hasProjectDoneMarkerLocked() {
 		return
 	}
 	l.todoFile.AddTask(todo.Task{
@@ -575,11 +612,17 @@ func (l *Loop) addProjectDoneMarker() {
 		Details:  "Review found no new tasks.",
 		Tags:     []string{"project-done"},
 	})
-	_ = l.saveTodo()
+	_ = l.saveTodoLocked()
 }
 
 // hasProjectDoneMarker returns true if a project-done task already exists.
 func (l *Loop) hasProjectDoneMarker() bool {
+	l.todoMu.Lock()
+	defer l.todoMu.Unlock()
+	return l.hasProjectDoneMarkerLocked()
+}
+
+func (l *Loop) hasProjectDoneMarkerLocked() bool {
 	for i := range l.todoFile.Tasks {
 		task := l.todoFile.Tasks[i]
 		if strings.EqualFold(task.ID, "project-done") {
@@ -596,11 +639,19 @@ func (l *Loop) hasProjectDoneMarker() bool {
 
 // saveTodo saves the todo file.
 func (l *Loop) saveTodo() error {
+	l.todoMu.Lock()
+	defer l.todoMu.Unlock()
+	return l.saveTodoLocked()
+}
+
+func (l *Loop) saveTodoLocked() error {
 	return l.todoFile.Save(l.todoPath)
 }
 
 // reloadTodo reloads the todo file and applies validation/repair.
 func (l *Loop) reloadTodo() error {
+	l.todoMu.Lock()
+	defer l.todoMu.Unlock()
 	todoFile, err := loadAndValidateTodo(l.workDir, l.todoPath, l.schemaPath, l.promptStore, l.cfg)
 	if err != nil {
 		return err
@@ -737,6 +788,9 @@ func (l *Loop) multiLogWriter() agents.LogWriter {
 	}
 	if os.Getenv("LOOPER_QUIET") != "" {
 		return w
+	}
+	if l.consoleLogWriter != nil {
+		return agents.NewMultiLogWriter(w, l.consoleLogWriter)
 	}
 
 	// Create console logger with config options
@@ -892,16 +946,20 @@ func (l *Loop) lastMessagePath(label string) string {
 
 // markTaskDoing marks a task as doing and saves the todo file.
 func (l *Loop) markTaskDoing(taskID string) error {
+	l.todoMu.Lock()
+	defer l.todoMu.Unlock()
 	if err := l.todoFile.SetTaskDoing(taskID); err != nil {
 		return fmt.Errorf("mark task doing: %w", err)
 	}
-	return l.saveTodo()
+	return l.saveTodoLocked()
 }
 
 // markTaskBlocked marks a task as blocked and saves the todo file.
 func (l *Loop) markTaskBlocked(taskID string) error {
+	l.todoMu.Lock()
+	defer l.todoMu.Unlock()
 	_ = l.todoFile.SetTaskStatus(taskID, todo.StatusBlocked)
-	_ = l.saveTodo()
+	_ = l.saveTodoLocked()
 	return nil
 }
 
@@ -1180,4 +1238,3 @@ func (l *Loop) executeTasksParallel(ctx context.Context, iter int, tasks []*todo
 
 	return nil
 }
-

@@ -548,6 +548,30 @@ func TestClaudeProcessStreamJSONSummaryFromDelta(t *testing.T) {
 	}
 }
 
+func TestClaudeProcessStreamJSONSummaryFromAssistantMessage(t *testing.T) {
+	agent := NewClaudeAgent(Config{}).(*claudeAgent)
+	stream := `{"type":"assistant_message","content":"{\"task_id\":\"T1\",\"status\":\"done\",\"summary\":\"ok\"}"}`
+
+	summaries := make(chan *Summary, 1)
+	lastMsg, err := agent.processStreamJSON(context.Background(), strings.NewReader(stream), NullLogWriter{}, summaries)
+	if err != nil {
+		t.Fatalf("processStreamJSON() error = %v", err)
+	}
+
+	if lastMsg == "" {
+		t.Error("processStreamJSON() returned empty last message")
+	}
+
+	select {
+	case summary := <-summaries:
+		if summary.Status != "done" {
+			t.Fatalf("summary.Status = %q, want %q", summary.Status, "done")
+		}
+	default:
+		t.Fatal("Expected summary but none received")
+	}
+}
+
 func TestCodexAgentRunReadsPrompt(t *testing.T) {
 	tmpDir := t.TempDir()
 	scriptPath := filepath.Join(tmpDir, "stub.sh")

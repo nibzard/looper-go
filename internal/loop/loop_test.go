@@ -1380,11 +1380,22 @@ func TestMarkTaskBlocked(t *testing.T) {
 func TestRenderReviewPrompt(t *testing.T) {
 	tmpDir := t.TempDir()
 
+	promptsDir := filepath.Join(tmpDir, "prompts")
+	if err := os.Mkdir(promptsDir, 0755); err != nil {
+		t.Fatalf("Failed to create prompts dir: %v", err)
+	}
+	reviewPromptPath := filepath.Join(promptsDir, prompts.ReviewPrompt)
+	reviewPromptContent := `Review iteration {{.Iteration}}
+`
+	if err := os.WriteFile(reviewPromptPath, []byte(reviewPromptContent), 0644); err != nil {
+		t.Fatalf("Failed to write review prompt: %v", err)
+	}
+
 	loop := &Loop{
-		renderer: prompts.NewRenderer(prompts.NewStore(tmpDir, "")),
-		todoPath: filepath.Join(tmpDir, "todo.json"),
+		renderer:   prompts.NewRenderer(prompts.NewStore(tmpDir, "")),
+		todoPath:   filepath.Join(tmpDir, "todo.json"),
 		schemaPath: filepath.Join(tmpDir, "schema.json"),
-		workDir: tmpDir,
+		workDir:    tmpDir,
 	}
 
 	prompt := loop.renderReviewPrompt(5)

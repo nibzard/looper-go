@@ -40,10 +40,10 @@ func TestPluginDiscoveryAndLoading(t *testing.T) {
 				MinLooperVersion: "0.1.0",
 			},
 			Agent: &AgentConfig{
-				Type:               "test-agent",
-				SupportsStreaming:  true,
-				SupportsTools:      true,
-				SupportsMCP:        false,
+				Type:                "test-agent",
+				SupportsStreaming:   true,
+				SupportsTools:       true,
+				SupportsMCP:         false,
 				DefaultPromptFormat: "stdin",
 			},
 			Capabilities: &Capabilities{
@@ -337,13 +337,13 @@ func TestPluginRegistry(t *testing.T) {
 		registry := GetRegistry()
 
 		plugin := &Plugin{
-			Name:      "test-plugin",
-			Version:   "1.0.0",
-			Category:  PluginCategoryAgent,
-			Path:      "/test/path",
-			Scope:     ScopeUser,
+			Name:       "test-plugin",
+			Version:    "1.0.0",
+			Category:   PluginCategoryAgent,
+			Path:       "/test/path",
+			Scope:      ScopeUser,
 			BinaryPath: "/test/path/bin/test",
-			Config:    make(map[string]any),
+			Config:     make(map[string]any),
 		}
 		plugin.Manifest = &Manifest{
 			Name:     "test-plugin",
@@ -435,13 +435,13 @@ func TestJSONRPCExecution(t *testing.T) {
 		createStubAgent(t, stubPath)
 
 		plugin := &Plugin{
-			Name:        "stub-agent",
-			Version:     "1.0.0",
-			Category:    PluginCategoryAgent,
-			Path:        tempDir,
-			Scope:       ScopeUser,
-			BinaryPath:  stubPath,
-			Config:      make(map[string]any),
+			Name:       "stub-agent",
+			Version:    "1.0.0",
+			Category:   PluginCategoryAgent,
+			Path:       tempDir,
+			Scope:      ScopeUser,
+			BinaryPath: stubPath,
+			Config:     make(map[string]any),
 		}
 		plugin.Manifest = &Manifest{
 			Name:     "stub-agent",
@@ -478,13 +478,13 @@ func TestJSONRPCExecution(t *testing.T) {
 		createStubWorkflow(t, stubPath)
 
 		plugin := &Plugin{
-			Name:        "stub-workflow",
-			Version:     "1.0.0",
-			Category:    PluginCategoryWorkflow,
-			Path:        tempDir,
-			Scope:       ScopeUser,
-			BinaryPath:  stubPath,
-			Config:      make(map[string]any),
+			Name:       "stub-workflow",
+			Version:    "1.0.0",
+			Category:   PluginCategoryWorkflow,
+			Path:       tempDir,
+			Scope:      ScopeUser,
+			BinaryPath: stubPath,
+			Config:     make(map[string]any),
 		}
 		plugin.Manifest = &Manifest{
 			Name:     "stub-workflow",
@@ -527,13 +527,13 @@ func TestJSONRPCExecution(t *testing.T) {
 		}
 
 		plugin := &Plugin{
-			Name:        "slow-agent",
-			Version:     "1.0.0",
-			Category:    PluginCategoryAgent,
-			Path:        tempDir,
-			Scope:       ScopeUser,
-			BinaryPath:  stubPath,
-			Config:      make(map[string]any),
+			Name:       "slow-agent",
+			Version:    "1.0.0",
+			Category:   PluginCategoryAgent,
+			Path:       tempDir,
+			Scope:      ScopeUser,
+			BinaryPath: stubPath,
+			Config:     make(map[string]any),
 		}
 		plugin.Manifest = &Manifest{
 			Name:     "slow-agent",
@@ -666,9 +666,9 @@ func TestPluginTimeout(t *testing.T) {
 	defaultTimeout := 5 * time.Minute
 
 	tests := []struct {
-		name           string
-		config         map[string]any
-		expected       time.Duration
+		name     string
+		config   map[string]any
+		expected time.Duration
 	}{
 		{
 			name:     "no config - use default",
@@ -731,10 +731,10 @@ func TestManifestWriting(t *testing.T) {
 				MinLooperVersion: "0.1.0",
 			},
 			Agent: &AgentConfig{
-				Type:               "test",
-				SupportsStreaming:  true,
-				SupportsTools:      true,
-				SupportsMCP:        false,
+				Type:                "test",
+				SupportsStreaming:   true,
+				SupportsTools:       true,
+				SupportsMCP:         false,
 				DefaultPromptFormat: "stdin",
 			},
 			Capabilities: &Capabilities{
@@ -996,10 +996,10 @@ func TestGetBinaryPath(t *testing.T) {
 // TestIsCompatibleWithVersion tests version compatibility checking.
 func TestIsCompatibleWithVersion(t *testing.T) {
 	tests := []struct {
-		name          string
-		minVersion    string
+		name           string
+		minVersion     string
 		currentVersion string
-		expected      bool
+		expected       bool
 	}{
 		{"no min version", "", "1.0.0", true},
 		{"current is dev", "1.0.0", "dev", true},
@@ -1296,8 +1296,8 @@ func TestCreateDefaultManifest(t *testing.T) {
 		if manifest.Agent.Type != "my-agent" {
 			t.Errorf("expected agent type 'my-agent', got %s", manifest.Agent.Type)
 		}
-		if !manifest.Agent.SupportsStreaming {
-			t.Error("expected SupportsStreaming to be true")
+		if manifest.Agent.SupportsStreaming {
+			t.Error("expected SupportsStreaming to be false")
 		}
 		if manifest.Capabilities == nil {
 			t.Fatal("capabilities is nil")
@@ -1456,13 +1456,13 @@ func TestExecuteAgentWithTimeout(t *testing.T) {
 	createStubAgent(t, stubPath)
 
 	plugin := &Plugin{
-		Name:        "fast-agent",
-		Version:     "1.0.0",
-		Category:    PluginCategoryAgent,
-		Path:        tempDir,
-		Scope:       ScopeUser,
-		BinaryPath:  stubPath,
-		Config:      make(map[string]any),
+		Name:       "fast-agent",
+		Version:    "1.0.0",
+		Category:   PluginCategoryAgent,
+		Path:       tempDir,
+		Scope:      ScopeUser,
+		BinaryPath: stubPath,
+		Config:     make(map[string]any),
 	}
 	plugin.Manifest = &Manifest{
 		Name:     "fast-agent",
@@ -1497,13 +1497,13 @@ func TestExecuteWorkflowWithTimeout(t *testing.T) {
 	createStubWorkflow(t, stubPath)
 
 	plugin := &Plugin{
-		Name:        "test-workflow",
-		Version:     "1.0.0",
-		Category:    PluginCategoryWorkflow,
-		Path:        tempDir,
-		Scope:       ScopeUser,
-		BinaryPath:  stubPath,
-		Config:      make(map[string]any),
+		Name:       "test-workflow",
+		Version:    "1.0.0",
+		Category:   PluginCategoryWorkflow,
+		Path:       tempDir,
+		Scope:      ScopeUser,
+		BinaryPath: stubPath,
+		Config:     make(map[string]any),
 	}
 	plugin.Manifest = &Manifest{
 		Name:     "test-workflow",
@@ -1579,10 +1579,10 @@ func TestLoaderValidateAll(t *testing.T) {
 		Config:     make(map[string]any),
 	}
 	invalidPlugin.Manifest = &Manifest{
-		Name:    "invalid-plugin",
-		Version: "1.0.0",
+		Name:     "invalid-plugin",
+		Version:  "1.0.0",
 		Category: "agent",
-		Agent:   &AgentConfig{Type: "invalid"},
+		Agent:    &AgentConfig{Type: "invalid"},
 	}
 	loader.LoadedPlugins[invalidPlugin.Name] = invalidPlugin
 
@@ -1640,7 +1640,7 @@ func TestRegistryAgentTypesAndWorkflowTypes(t *testing.T) {
 	// Check for known agent types from core plugins
 	knownTypes := map[string]bool{
 		"claude": false,
-		"codex": false,
+		"codex":  false,
 	}
 	for _, t := range agentTypes {
 		if knownTypes[t] {
@@ -1677,9 +1677,9 @@ func TestPluginStringRepresentation(t *testing.T) {
 		{
 			name: "full plugin with version",
 			plugin: &Plugin{
-				Name:    "test",
-				Version: "1.0.0",
-				Scope:   ScopeUser,
+				Name:     "test",
+				Version:  "1.0.0",
+				Scope:    ScopeUser,
 				Category: PluginCategoryAgent,
 				Config:   make(map[string]any),
 			},
@@ -1990,8 +1990,8 @@ binary = "./bin/invalid"
 			},
 			Capabilities: &Capabilities{
 				CanModifyFiles:     true,
-				CanExecuteCommands: true,  // Dangerous
-				CanAccessNetwork:   true,  // Dangerous
+				CanExecuteCommands: true, // Dangerous
+				CanAccessNetwork:   true, // Dangerous
 				CanAccessEnv:       true,
 			},
 		}
@@ -2270,13 +2270,13 @@ func TestExecutorGetPluginInfo(t *testing.T) {
 		}
 
 		plugin := &Plugin{
-			Name:        "info-agent",
-			Version:     "1.0.0",
-			Category:    PluginCategoryAgent,
-			Path:        tempDir,
-			Scope:       ScopeUser,
-			BinaryPath:  stubPath,
-			Config:      make(map[string]any),
+			Name:       "info-agent",
+			Version:    "1.0.0",
+			Category:   PluginCategoryAgent,
+			Path:       tempDir,
+			Scope:      ScopeUser,
+			BinaryPath: stubPath,
+			Config:     make(map[string]any),
 		}
 		plugin.Manifest = &Manifest{
 			Name:     "info-agent",
@@ -2312,13 +2312,13 @@ func TestExecutorGetPluginInfo(t *testing.T) {
 		createStubAgent(t, stubPath)
 
 		plugin := &Plugin{
-			Name:        "test-agent",
-			Version:     "1.0.0",
-			Category:    PluginCategoryAgent,
-			Path:        tempDir,
-			Scope:       ScopeUser,
-			BinaryPath:  stubPath,
-			Config:      make(map[string]any),
+			Name:       "test-agent",
+			Version:    "1.0.0",
+			Category:   PluginCategoryAgent,
+			Path:       tempDir,
+			Scope:      ScopeUser,
+			BinaryPath: stubPath,
+			Config:     make(map[string]any),
 		}
 		plugin.Manifest = &Manifest{
 			Name:     "test-agent",
@@ -2351,13 +2351,13 @@ func TestExecutorStreamExecute(t *testing.T) {
 		createStreamingStubAgent(t, stubPath)
 
 		plugin := &Plugin{
-			Name:        "streaming-agent",
-			Version:     "1.0.0",
-			Category:    PluginCategoryAgent,
-			Path:        tempDir,
-			Scope:       ScopeUser,
-			BinaryPath:  stubPath,
-			Config:      make(map[string]any),
+			Name:       "streaming-agent",
+			Version:    "1.0.0",
+			Category:   PluginCategoryAgent,
+			Path:       tempDir,
+			Scope:      ScopeUser,
+			BinaryPath: stubPath,
+			Config:     make(map[string]any),
 		}
 		plugin.Manifest = &Manifest{
 			Name:     "streaming-agent",
@@ -2757,7 +2757,7 @@ func TestExecutorGetEnvVars(t *testing.T) {
 			Name:     "test-plugin",
 			Category: PluginCategoryAgent,
 			Config: map[string]any{
-				"port":     8080,
+				"port":    8080,
 				"timeout": 30,
 			},
 		}
@@ -2786,7 +2786,7 @@ func TestExecutorGetEnvVars(t *testing.T) {
 			Name:     "test-plugin",
 			Category: PluginCategoryAgent,
 			Config: map[string]any{
-				"tags":     []string{"a", "b", "c"},
+				"tags":    []string{"a", "b", "c"},
 				"plugins": []any{"x", "y", "z"},
 			},
 		}

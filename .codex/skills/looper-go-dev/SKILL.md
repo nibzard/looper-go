@@ -1,6 +1,6 @@
 ---
 name: looper-go-dev
-description: Looper-Go development workflows: build, test, run, debug, and manage the looper-go project. Use when working on looper-go codebase, running tests, building binaries, or debugging issues.
+description: "Looper-Go development workflows: build, test, run, debug, and manage the looper-go project. Use when working on looper-go codebase, running tests, building binaries, or debugging issues."
 ---
 
 # Looper-Go Development

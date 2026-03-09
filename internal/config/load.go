@@ -5,7 +5,10 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"sort"
+	"strings"
 
+	"github.com/nibzard/looper-go/internal/plugin"
 	"github.com/BurntSushi/toml"
 )
 
@@ -106,6 +109,7 @@ func configFields() []string {
 		"todo_file",
 		"schema_file",
 		"log_dir",
+		"log_file",
 		"max_iterations",
 		"roles",
 		"apply_summary",
@@ -145,6 +149,9 @@ func loadConfigFileWithSources(cfg *Config, path string, sources map[string]Conf
 	}
 	if tempCfg.LogDir != "" && tempCfg.LogDir != DefaultLogDir {
 		setSource(cfg, &cfg.LogDir, tempCfg.LogDir, sources, "log_dir", source)
+	}
+	if tempCfg.LogFile != "" {
+		setSource(cfg, &cfg.LogFile, tempCfg.LogFile, sources, "log_file", source)
 	}
 	if tempCfg.MaxIterations != 0 && tempCfg.MaxIterations != DefaultMaxIterations {
 		setSource(cfg, &cfg.MaxIterations, tempCfg.MaxIterations, sources, "max_iterations", source)
@@ -193,6 +200,7 @@ func loadConfigFileWithSources(cfg *Config, path string, sources map[string]Conf
 func finalizeConfig(cfg *Config) error {
 	// Expand ~ in paths
 	cfg.LogDir = expandPath(cfg.LogDir)
+	cfg.LogFile = expandPath(cfg.LogFile)
 
 	// Determine project root
 	if cfg.ProjectRoot == "" {
@@ -211,6 +219,14 @@ func finalizeConfig(cfg *Config) error {
 	if !filepath.IsAbs(cfg.SchemaFile) {
 		cfg.SchemaFile = filepath.Join(cfg.ProjectRoot, cfg.SchemaFile)
 	}
+	if cfg.LogFile != "" && !filepath.IsAbs(cfg.LogFile) {
+		cfg.LogFile = filepath.Join(cfg.ProjectRoot, cfg.LogFile)
+	}
+
+	// Validate workflow configuration sections.
+	for _, warning := range workflowConfigValidationWarnings(cfg) {
+		fmt.Fprintf(os.Stderr, "Warning: %s\n", warning)
+	}
 
 	// NOTE: Plugin registry initialization is deferred until needed
 	// to avoid potential slowdowns or hangs during startup.
@@ -220,4 +236,145 @@ func finalizeConfig(cfg *Config) error {
 	// The registry can be manually initialized with: plugin.GetRegistry().Initialize(projectRoot)
 
 	return nil
+}
+
+func workflowConfigValidationWarnings(cfg *Config) []string {
+	workflowTypes := map[string]struct{}{
+		"traditional":     {},
+		"parallel":        {},
+		"code-review":     {},
+		"incident-triage": {},
+	}
+
+	workflowNames := make([]string, 0, len(workflowTypes))
+	for name := range workflowTypes {
+		workflowNames = append(workflowNames, name)
+	}
+
+	if plugin.GetRegistry().IsInitialized() {
+		for _, p := range plugin.GetRegistry().ListWorkflows() {
+			if p == nil {
+				continue
+			}
+			workType := strings.TrimSpace(p.GetWorkflowType())
+			if workType == "" {
+				continue
+			}
+			if _, exists := workflowTypes[workType]; exists {
+				continue
+			}
+			workflowTypes[workType] = struct{}{}
+			workflowNames = append(workflowNames, workType)
+		}
+	}
+
+	sort.Strings(workflowNames)
+
+	unknown := make([]string, 0)
+	for workflowName := range cfg.WorkflowConfigs {
+		if _, ok := workflowTypes[workflowName]; ok {
+			continue
+		}
+		unknown = append(unknown, workflowName)
+	}
+	if len(unknown) == 0 {
+		return nil
+	}
+	sort.Strings(unknown)
+
+	warnings := make([]string, 0, len(unknown))
+	for _, workflowName := range unknown {
+		suggestions := workflowSuggestions(workflowName, workflowNames)
+		if len(suggestions) == 0 {
+			warnings = append(warnings, fmt.Sprintf(
+				"workflow configuration section [workflows.%s] is not recognized. Supported sections: %s",
+				workflowName,
+				strings.Join(workflowNames, ", "),
+			))
+			continue
+		}
+		warnings = append(warnings, fmt.Sprintf(
+			"workflow configuration section [workflows.%s] is not recognized. Did you mean [workflows.%s]? Supported sections: %s",
+			workflowName,
+			suggestions[0],
+			strings.Join(workflowNames, ", "),
+		))
+	}
+	return warnings
+}
+
+func workflowSuggestions(input string, candidates []string) []string {
+	input = strings.TrimSpace(strings.ToLower(input))
+	if input == "" {
+		return nil
+	}
+
+	best := ""
+	bestDistance := 3
+	for _, candidate := range candidates {
+		candidate = strings.ToLower(candidate)
+		if candidate == input {
+			continue
+		}
+		distance := levenshteinDistance(input, candidate)
+		if distance < bestDistance {
+			bestDistance = distance
+			best = candidate
+		}
+	}
+
+	if bestDistance <= 2 {
+		return []string{best}
+	}
+	return nil
+}
+
+func levenshteinDistance(a, b string) int {
+	if a == b {
+		return 0
+	}
+	if len(a) == 0 {
+		return len(b)
+	}
+	if len(b) == 0 {
+		return len(a)
+	}
+
+	matrix := make([][]int, len(a)+1)
+	for i := range matrix {
+		matrix[i] = make([]int, len(b)+1)
+	}
+	for i := 0; i <= len(a); i++ {
+		matrix[i][0] = i
+	}
+	for j := 0; j <= len(b); j++ {
+		matrix[0][j] = j
+	}
+	for i := 1; i <= len(a); i++ {
+		for j := 1; j <= len(b); j++ {
+			cost := 0
+			if a[i-1] != b[j-1] {
+				cost = 1
+			}
+			matrix[i][j] = min(
+				matrix[i-1][j]+1,
+				matrix[i][j-1]+1,
+				matrix[i-1][j-1]+cost,
+			)
+		}
+	}
+	return matrix[len(a)][len(b)]
+}
+
+func min(a, b, c int) int {
+	if a < b {
+		if a < c {
+			return a
+		}
+		return c
+	}
+	if b < c {
+		return b
+	}
+	return c
 }

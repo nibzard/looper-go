@@ -19,8 +19,10 @@ func NewAgent(agentType AgentType, cfg Config) (Agent, error) {
 	registry := plugin.GetRegistry()
 	if registry.IsInitialized() {
 		if p := registry.GetByAgentType(string(agentType)); p != nil {
-			// Use the plugin
-			return NewPluginAgent(p, cfg)
+			// Only use non-builtin plugins; built-ins are implemented in code.
+			if p.Scope != plugin.ScopeBuiltin {
+				return NewPluginAgent(p, cfg)
+			}
 		}
 	}
 

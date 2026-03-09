@@ -67,6 +67,10 @@ func loadFromEnvHelper(cfg *Config, sources map[string]ConfigSource, source Conf
 		cfg.LogDir = v
 		setEnv("log_dir", v)
 	}
+	if v := os.Getenv("LOOPER_LOG_FILE"); v != "" {
+		cfg.LogFile = v
+		setEnv("log_file", v)
+	}
 	if devModeEnabled() {
 		if v := os.Getenv("LOOPER_PROMPT_DIR"); v != "" {
 			cfg.PromptDir = v

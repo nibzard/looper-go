@@ -1887,9 +1887,10 @@
       "status": "done",
       "details": "Ensure non-directory/invalid entries are logged against their concrete path and include consistent context for users running with verbose discovery logging.",
       "files": [
-        "internal/plugin/loader.go"
+        "internal/plugin/loader.go",
+        "to-do.json"
       ],
-      "updated_at": "2026-02-13T07:56:44Z"
+      "updated_at": "2026-02-13T07:56:50Z"
     },
     {
       "id": "PROJECT-DONE",

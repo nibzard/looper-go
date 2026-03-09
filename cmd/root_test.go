@@ -12,6 +12,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/BurntSushi/toml"
 	"github.com/nibzard/looper-go/internal/config"
 	"github.com/nibzard/looper-go/internal/logging"
 	"github.com/nibzard/looper-go/internal/prompts"
@@ -153,6 +154,11 @@ func TestInitCommandCreatesFiles(t *testing.T) {
 	}
 	if string(configData) != config.ExampleConfig() {
 		t.Error("config file does not match example config")
+	}
+
+	var parsedConfig config.Config
+	if _, err := toml.Decode(string(configData), &parsedConfig); err != nil {
+		t.Fatalf("example config should be valid TOML: %v", err)
 	}
 }
 

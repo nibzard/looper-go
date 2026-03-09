@@ -14,25 +14,14 @@ schema_file = "to-do.schema.json"
 
 # Log directory (supports ~ expansion and %VAR% on Windows)
 log_dir = "~/.looper"
+# Optional log file for console output (keeps stdout clean)
+# log_file = "./looper.log"
 
 # Maximum loop iterations
 max_iterations = 50
 
 # Iteration schedule: any registered agent name, odd-even, or round-robin
 schedule = "codex"
-
-# Role-based agent configuration (preferred)
-# Assign different agents to different loop phases
-[roles]
-iter = "codex"       # Agent for task iterations (overrides schedule)
-review = "codex"     # Agent for review passes
-repair = "codex"     # Agent for repair operations
-bootstrap = "codex"  # Agent for bootstrap
-
-# Legacy single-step configuration (still supported, use [roles] for clarity)
-# repair_agent = "codex"
-# review_agent = "codex"
-# bootstrap_agent = "codex"
 
 # Apply summaries back to task file
 apply_summary = true
@@ -51,6 +40,19 @@ log_level = "info"        # Log level: debug, info, warn, error, fatal
 log_format = "text"       # Log format: text, json, logfmt
 log_timestamps = true     # Show timestamps in log output
 log_caller = false        # Show caller location (file:line) in logs
+
+# Role-based agent configuration (preferred)
+# Assign different agents to different loop phases
+[roles]
+iter = "codex"       # Agent for task iterations (overrides schedule)
+review = "codex"     # Agent for review passes
+repair = "codex"     # Agent for repair operations
+bootstrap = "codex"  # Agent for bootstrap
+
+# Legacy single-step configuration (still supported, use [roles] for clarity)
+# repair_agent = "codex"
+# review_agent = "codex"
+# bootstrap_agent = "codex"
 
 # Agent configuration (any registered agent type)
 [agents.codex]
